@@ -1,0 +1,1337 @@
+\documentclass[12pt,a4paper]{article}
+
+% =============================================================================
+% CAU HINH TRANG, FONT VA GOI HO TRO (XELATEX / LUALATEX)
+% =============================================================================
+\usepackage[top=2.4cm, bottom=2.4cm, left=2.6cm, right=2.2cm, headheight=16pt]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Noto Serif}{\setmainfont{Noto Serif}}{\setmainfont{Times New Roman}}
+\IfFontExistsTF{Noto Sans}{\setsansfont{Noto Sans}}{\setsansfont{Segoe UI}}
+\IfFontExistsTF{Noto Sans Mono}{\setmonofont[Scale=0.84]{Noto Sans Mono}}{\setmonofont[Scale=0.84]{Consolas}}
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, shapes.geometric, arrows.meta}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+% Doi nhan sang tieng Viet chuan
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\lstlistingname}{Đoạn mã}
+\renewcommand{\refname}{Tài liệu tham khảo}
+
+% Gian dong va khoang cach doan thoang, tach bach
+\setstretch{1.22}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=1.6em, itemsep=3pt, topsep=3pt, parsep=2pt}
+\setlist[enumerate]{leftmargin=1.8em, itemsep=3pt, topsep=3pt, parsep=2pt}
+
+% Bang mau hoc thuat (Xanh Navy & Xam nhe)
+\definecolor{hustred}{RGB}{170, 24, 44}
+\definecolor{navyblue}{RGB}{22, 58, 102}
+\definecolor{softblue}{RGB}{240, 245, 252}
+\definecolor{codebg}{RGB}{248, 249, 251}
+\definecolor{codeframe}{RGB}{195, 205, 218}
+\definecolor{codekw}{RGB}{0, 74, 153}
+\definecolor{codecm}{RGB}{68, 118, 76}
+\definecolor{codestr}{RGB}{156, 48, 36}
+\definecolor{tablehead}{RGB}{234, 240, 248}
+
+% Dinh dang tieu de Chuong / Muc
+\titleformat{\section}
+  {\Large\bfseries\color{navyblue}}
+  {\thesection}{0.8em}{}
+  [\vspace{2pt}{\color{navyblue}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{navyblue}}
+  {\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{11pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{black}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% Dinh dang Header / Footer
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headwidth}{\textwidth}
+\fancyhead[L]{\small\textit{Nhóm 4 -- Hệ thống Quản lý Thư viện}}
+\fancyhead[R]{\small\textit{Cấu trúc dữ liệu \& Giải thuật}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\leaders\hrule height \footrulewidth\hfill}}
+
+% Dinh dang khung Caption & Bang
+\captionsetup{
+  font={small},
+  labelfont={bf, color=navyblue},
+  skip=6pt
+}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.28}
+
+% Khung trinh bay phat bieu bai toan
+\newtcolorbox{problembox}[1][]{
+  colback=softblue,
+  colframe=navyblue,
+  fonttitle=\bfseries,
+  title=#1,
+  boxrule=0.8pt,
+  arc=2.5pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  before skip=8pt, after skip=10pt
+}
+
+\newtcolorbox{pipelinebox}[1][]{
+  colback=codebg,
+  colframe=navyblue!60,
+  fonttitle=\bfseries\color{navyblue},
+  coltitle=navyblue,
+  colbacktitle=tablehead,
+  title=#1,
+  boxrule=0.7pt,
+  arc=2pt,
+  left=9pt, right=9pt, top=6pt, bottom=6pt,
+  before skip=8pt, after skip=10pt
+}
+
+% Dinh dang khung ma nguon C++
+\lstdefinestyle{cppstyle}{
+  language=C++,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  frameround=tttt,
+  framesep=5pt,
+  xleftmargin=18pt,
+  xrightmargin=4pt,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=7pt,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries\color{codekw},
+  commentstyle=\itshape\color{codecm},
+  stringstyle=\color{codestr},
+  showstringspaces=false,
+  tabsize=4,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  aboveskip=8pt,
+  belowskip=10pt
+}
+\lstset{style=cppstyle}
+
+% =============================================================================
+\begin{document}
+
+% =============================================================================
+% TRANG BIA (DONG KHUNG KEP + LOGO HUST & FAMI)
+% =============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture, overlay]
+  \draw[line width=1.6pt, color=navyblue]
+    ($(current page.north west)+(1.7cm,-1.7cm)$)
+    rectangle
+    ($(current page.south east)+(-1.7cm,1.7cm)$);
+  \draw[line width=0.5pt, color=navyblue]
+    ($(current page.north west)+(1.92cm,-1.92cm)$)
+    rectangle
+    ($(current page.south east)+(-1.92cm,1.92cm)$);
+\end{tikzpicture}
+
+\begin{center}
+  \vspace*{0.4cm}
+  {\Large\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[0.25cm]
+  {\large\bfseries KHOA TOÁN -- TIN}\\[0.9cm]
+
+  \includegraphics[width=0.46\textwidth]{images/logo_hust_fami.png}\\[1.1cm]
+
+  {\LARGE\bfseries\color{navyblue} BÁO CÁO BÀI TẬP LỚN}\\[0.45cm]
+  {\rule{0.75\textwidth}{1pt}}\\[0.4cm]
+  {\Huge\bfseries\color{hustred} HỆ THỐNG QUẢN LÝ THƯ VIỆN}\\[0.4cm]
+  {\rule{0.75\textwidth}{1pt}}\\[0.9cm]
+
+  {\large\textbf{Học phần:} Cấu trúc dữ liệu và Giải thuật}\\[0.22cm]
+  {\large\textbf{Học kỳ:} 2026.1}\\[0.22cm]
+  {\large\textbf{Giảng viên hướng dẫn:} TS. Đặng Hữu Tú}\\[0.22cm]
+  {\large\textbf{Nhóm 4 -- Mã lớp học:} 174348}\\[0.9cm]
+
+  \begin{tcolorbox}[
+    width=0.78\textwidth,
+    colback=softblue,
+    colframe=navyblue,
+    boxrule=0.7pt,
+    arc=2pt,
+    left=12pt, right=12pt, top=8pt, bottom=8pt
+  ]
+  \centering
+  \textbf{\color{navyblue} DANH SÁCH THÀNH VIÊN NHÓM 4}\\[0.35cm]
+  \begin{tabular}{@{}L{6.2cm}C{3.2cm}@{}}
+    \toprule
+    \textbf{Họ và tên} & \textbf{Mã số sinh viên} \\
+    \midrule
+    Đinh Minh Hiếu & 202518756 \\
+    Tô Vĩnh Dũng   & 202518748 \\
+    Hồ Văn Thiện   & 202518702 \\
+    Bùi Đức Khiêm  & 202518637 \\
+    \bottomrule
+  \end{tabular}
+  \end{tcolorbox}
+
+  \vfill
+  {\large\bfseries Hà Nội, 12 -- 2026}
+  \vspace*{0.3cm}
+\end{center}
+\end{titlepage}
+
+% =============================================================================
+% PHAN DAU: LOI NOI DAU & MUC LUC (DANH SO LA MA)
+% =============================================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\section*{Lời nói đầu}
+\addcontentsline{toc}{section}{Lời nói đầu}
+
+Trong hoạt động tại các trường đại học, thư viện cần lưu trữ và luân chuyển hàng trăm nghìn đến hàng triệu đầu sách thuộc nhiều lĩnh vực chuyên môn. Việc quản lý kho sách, hồ sơ độc giả, phân loại thể loại nhiều cấp, theo dõi tồn kho, điều phối mượn -- trả và đặt chỗ nếu làm thủ công sẽ chậm chạp, dễ sai lệch và khó đáp ứng tra cứu tức thời.
+
+Xuất phát từ nhu cầu đó, nhóm chúng em đã thiết kế và cài đặt đề tài ``Hệ thống Quản lý Thư viện'' bằng ngôn ngữ C++. Toàn bộ các cấu trúc dữ liệu và giải thuật đều được tự cài đặt thủ công bằng \texttt{struct} và con trỏ động trên Heap, gồm:
+
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+  \item Kiểu dữ liệu trừu tượng (ADT) mô hình hóa các thực thể \texttt{Book}, \texttt{Reader}, \texttt{WaitItem}, \texttt{UndoAction} và bộ điều phối \texttt{LibrarySystem}.
+  \item Danh sách liên kết đơn có \texttt{head}/\texttt{tail} (\texttt{ListBook}, \texttt{ListReader}) lưu dữ liệu gốc trên Heap (chèn cuối $O(1)$, ổn định địa chỉ con trỏ, lọc trùng $O(N \log N)$), kết hợp bảng băm độc giả (\texttt{ReaderHashTable}) tra cứu $O(1)$.
+  \item Mảng động con trỏ (\texttt{DynArray}) nhân đôi dung lượng ($O(1)$ khấu hao) làm nền tảng cho bộ 3 chỉ mục song song (\texttt{idList}, \texttt{titleList}, \texttt{viewList}).
+  \item QuickSort chốt giữa kèm hàm so sánh đa tiêu chí có khóa phụ \texttt{id} để sắp xếp chỉ mục và thống kê Top-$K$ đầu sách mượn nhiều nhất.
+  \item Tìm kiếm nhị phân $O(\log N)$ tra cứu mã/tên sách và tìm cận dưới gợi ý tiền tố (\texttt{suggestBooks}) trong $O(L \cdot (\log N + K))$.
+  \item Hàng đợi móc nối FIFO (\texttt{WaitQueue}) chống trùng, rút theo mã sách (\texttt{popFirstForBook}) và chèn đầu khi hoàn tác (\texttt{enqueueWaitFront}).
+  \item Ngăn xếp móc nối LIFO (\texttt{UndoStack}) lưu bản sao giá trị độc lập hỗ trợ hoàn tác đa bước 6 thao tác (\texttt{ADD}, \texttt{DELETE}, \texttt{EDIT}, \texttt{BORROW}, \texttt{RETURN}, \texttt{SERVE\_QUEUE}).
+  \item Cây tổng quát LCRS (\texttt{Category}) hỗ trợ phân cấp thể loại không giới hạn cùng duyệt tiền thứ tự (hiển thị) và hậu thứ tự (giải phóng bộ nhớ).
+\end{itemize}
+
+Quá trình thực hiện đề tài giúp nhóm nắm vững tổ chức bộ nhớ động, sự đánh đổi giữa lưu trữ kế tiếp và móc nối, kỹ thuật đồng bộ đa chỉ mục (xác minh 0 lỗi bộ nhớ bằng ASan/UBSan) và đánh giá hiệu năng thực nghiệm trên quy mô 1.000.000 đầu sách.
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% =============================================================================
+% PHAN NOI DUNG CHINH (DANH SO A RAP TU 1)
+% =============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =============================================================================
+% CHUONG 1: XAC DINH BAI TOAN
+% =============================================================================
+\section{Xác định bài toán}
+
+Đầu tiên, nhóm tiến hành khảo sát và phân tích quy trình vận hành thực tế của thư viện đại học nhằm xác định rõ cấu trúc dữ liệu đầu vào, các ràng buộc toàn vẹn nghiệp vụ và tần suất sử dụng của từng nhóm thao tác, làm cơ sở khoa học cho việc lựa chọn cấu trúc dữ liệu và giải thuật tối ưu.
+
+\subsection{Các vấn đề đặt ra}
+
+\begin{problembox}[Phát biểu bài toán Hệ thống Quản lý Thư viện]
+Xây dựng một phần mềm quản lý thư viện tương tác qua giao diện dòng lệnh (Console 17 chức năng \texttt{[0]--[16]}), quản lý đồng bộ kho sách gốc, danh sách độc giả, cây phân loại thể loại nhiều cấp, quy trình mượn -- trả kết hợp hàng đợi đặt chỗ công bằng (FIFO), hoàn tác đa bước (LIFO), lưu trữ bền vững ra tệp văn bản và đảm bảo hiệu năng tra cứu, gợi ý, thống kê mượt mà với quy mô dữ liệu lên tới 1.000.000 đầu sách và 50.000 độc giả.
+\end{problembox}
+
+\begin{pipelinebox}[Chu trình xử lý tổng thể của hệ thống]
+\centering
+\textbf{Nạp tệp \texttt{data.txt}, \texttt{readers.txt} \& Lọc trùng $O(N \log N)$}
+$\longrightarrow$
+\textbf{Dựng 3 mảng chỉ mục \& Cây LCRS}
+$\longrightarrow$
+\textbf{Xử lý CRUD / Mượn--Trả / Queue / Undo / Tìm kiếm \& Top-$K$}
+$\longrightarrow$
+\textbf{Lưu tệp \& Giải phóng 100\% Heap}
+\end{pipelinebox}
+
+Các bài toán con nghiệp vụ cần giải quyết đồng bộ bao gồm:
+
+\begin{itemize}
+  \item \textbf{Quản lý kho sách gốc và hồ sơ độc giả:} Hỗ trợ thêm, sửa, xóa, hiển thị bảng định dạng cho cả đầu sách (\texttt{Book}) và độc giả (\texttt{Reader}); kiểm soát chống trùng khóa chính không phân biệt chữ hoa/thường và ngăn xóa sách đang được mượn hoặc độc giả chưa trả hết sách.
+  \item \textbf{Phân loại thể loại đa cấp (LCRS):} Tổ chức cây phân cấp cha -- con không giới hạn số nhánh con (ví dụ: \texttt{Thu Vien} $\rightarrow$ \texttt{Khoa Hoc Tu Nhien} $\rightarrow$ \texttt{Toan Hoc}), tự động phân bổ và di chuyển con trỏ sách khi thêm hoặc đổi thể loại.
+  \item \textbf{Điều phối mượn -- trả và hàng đợi đặt chỗ có giữ chỗ nghiêm ngặt:} Khi còn sách (\texttt{available > 0}), hệ thống kiểm tra số lượng độc giả đang xếp hàng cho đúng mã sách đó (\texttt{countWaitForBook}). Nếu \texttt{available <= waiting}, các bản sách còn lại được giữ chỗ cho hàng đợi: chỉ độc giả đứng đầu hàng chờ của mã sách đó mới được rút hàng và mượn ngay, còn độc giả tới sau sẽ được xếp cuối hàng đợi FIFO (chặn đăng ký trùng). Khi hết sách (\texttt{available == 0}), yêu cầu tự động vào hàng đợi; khi có người trả sách, hệ thống tự động chuyển giao ngay cho độc giả chờ sớm nhất của đúng mã sách đó, đồng thời hỗ trợ phục vụ đơn lẻ hoặc hàng loạt qua chức năng \texttt{[12]} mà không bị nghẽn đầu hàng.
+  \item \textbf{Hoàn tác đa bước toàn diện (Undo):} Khôi phục trạng thái hệ thống theo nguyên tắc LIFO không chỉ cho các thao tác danh mục sách (\texttt{ADD}, \texttt{EDIT}, \texttt{DELETE}) mà cả các giao dịch mượn -- trả (\texttt{BORROW}, \texttt{RETURN}, \texttt{SERVE\_QUEUE}), bao gồm cả việc trả lại vị trí đầu hàng đợi nếu trước đó đã tự động chuyển giao sách.
+  \item \textbf{Tìm kiếm đa chế độ, sắp xếp và thống kê Top-$K$:} Hỗ trợ tra cứu chính xác theo mã $O(\log N)$, gợi ý tiền tố theo tên $O(\log N + K)$, tìm kiếm chuỗi con theo tên/tác giả, sắp xếp theo 4 tiêu chí (Mã, Tên, Năm XB, Lượt mượn) tăng/giảm và trích xuất Top-$K$ sách mượn nhiều nhất.
+  \item \textbf{Lưu trữ bền vững qua tệp văn bản:} Đọc/ghi định dạng 8 trường cho sách (\texttt{data.txt}, hỗ trợ tương thích ngược 6 trường) và 5 trường cho độc giả (\texttt{readers.txt}); tự động chuẩn hóa ký tự phân tách \texttt{'|'} và lọc dữ liệu bẩn/trùng lặp trong $O(N \log N)$.
+\end{itemize}
+
+\subsection{Đặc tả yêu cầu}
+
+Dựa trên các bài toán đặt ra, bộ chương trình trong gói \texttt{LibraryManagementDSA} đáp ứng các đặc tả kỹ thuật chi tiết sau:
+
+\begin{enumerate}
+  \item \textbf{Thực thể và bất biến dữ liệu:}
+  \begin{itemize}
+    \item \texttt{Book}: gồm 8 thuộc tính \texttt{id}, \texttt{title}, \texttt{author}, \texttt{category}, \texttt{pubYear}, \texttt{quantity}, \texttt{available}, \texttt{borrowCount}. Bất biến bắt buộc: $0 \le \texttt{available} \le \texttt{quantity}$, $\texttt{pubYear} > 0$, $\texttt{borrowCount} \ge 0$. Khi sửa \texttt{quantity}, tổng số lượng mới không được nhỏ hơn số bản đang cho mượn ($\texttt{borrowed} = \texttt{quantity} - \texttt{available}$).
+    \item \texttt{Reader}: gồm 5 thuộc tính \texttt{id} (MSSV duy nhất), \texttt{fullName}, \texttt{className}, \texttt{phone}, \texttt{borrowedCount} ($\ge 0$). Không cho phép xóa độc giả khi $\texttt{borrowedCount} > 0$.
+  \end{itemize}
+  \item \textbf{Yêu cầu đồng bộ hóa đa cấu trúc:} Mọi thao tác thêm/sửa/xóa sách phải cập nhật nhất quán trên cả 5 vị trí tham chiếu (\texttt{listBook}, \texttt{idList}, \texttt{titleList}, \texttt{viewList} và cây \texttt{catRoot}). Đặc biệt, khi xóa sách phải gỡ sạch con trỏ ở các cấu trúc chỉ mục và cây thể loại \emph{trước} khi thu hồi nút vật lý trong \texttt{listBook} để tuyệt đối tránh lỗi \emph{Use-After-Free}.
+  \item \textbf{Toàn vẹn xóa và chuẩn hóa giao tiếp Terminal:} Chỉ cho phép xóa đầu sách khi không còn bản sao nào đang được mượn (\texttt{quantity - available == 0}) và chỉ cho phép xóa độc giả khi \texttt{borrowedCount == 0}. Toàn bộ dữ liệu và giao diện Console sử dụng tiếng Việt không dấu chuẩn ASCII 1-byte nhằm tránh lỗi vỡ bảng mã (\emph{code page}) trên Terminal Windows, đồng thời bảo đảm độ chính xác tuyệt đối cho các phép chuẩn hóa chữ thường (\texttt{toLowerStr}), so sánh từ điển và cắt tiền tố trên \texttt{std::string} mà không cần thư viện Unicode bên ngoài.
+  \item \textbf{Yêu cầu kỹ thuật cài đặt học phần:} Toàn bộ chương trình tổ chức theo 5 cặp tệp \texttt{.h}/\texttt{.cpp} độc lập + \texttt{main.cpp} + \texttt{test\_benchmark.cpp}; viết thuần C++ chuẩn C++17 bằng \texttt{struct} và con trỏ động, không sử dụng \texttt{class}, \texttt{inline}, \texttt{auto}, lambda, \texttt{bits/stdc++.h} hay STL container; giải phóng 100\% bộ nhớ động trước khi thoát (0 rò rỉ bộ nhớ).
+\end{enumerate}
+
+% =============================================================================
+% CHUONG 2: LUA CHON CAU TRUC DU LIEU VA GIAI THUAT
+% =============================================================================
+\clearpage
+\section{Lựa chọn các cấu trúc dữ liệu và giải thuật cơ bản}
+
+Theo bài giảng học phần \emph{Cấu trúc dữ liệu và Giải thuật} (TS. Đặng Hữu Tú, Khoa Toán -- Tin, Đại học Bách khoa Hà Nội), hai phương pháp tổ chức dữ liệu nền tảng trong bộ nhớ là lưu trữ kế tiếp (mảng liên tục) và lưu trữ móc nối (các nút cấp phát động liên kết bằng con trỏ). Lưu trữ kế tiếp cho phép truy cập ngẫu nhiên $O(1)$ để chạy Tìm kiếm nhị phân và QuickSort hiệu quả, nhưng lại thay đổi địa chỉ phần tử khi cấp phát lại (\emph{reallocation}). Ngược lại, lưu trữ móc nối bảo toàn địa chỉ vùng nhớ cố định của từng nút trong suốt vòng đời nhưng chỉ hỗ trợ duyệt tuần tự $O(N)$. Kiến trúc của nhóm kết hợp cả hai phương pháp để triệt tiêu nhược điểm của từng loại.
+
+\subsection{Lưu trữ kho sách gốc và danh sách độc giả}
+
+\begin{itemize}
+  \item \textbf{Cấu trúc dữ liệu sử dụng:} Danh sách liên kết đơn (\texttt{ListBook}, \texttt{ListReader}) kết hợp Bảng băm độc giả (\texttt{ReaderHashTable}).
+  \item \textbf{Mô tả:}
+  \begin{itemize}
+    \item Kho sách gốc \texttt{ListBook} và danh sách độc giả \texttt{ListReader} (cài đặt trong \texttt{book\_reader.h/.cpp}) quản lý các nút cấp phát động trên Heap thông qua cặp con trỏ đầu \texttt{head}, cuối \texttt{tail} và biến đếm \texttt{count}.
+    \item Mỗi nút \texttt{Node} chứa bản ghi \texttt{Book} (8 trường) và con trỏ \texttt{next}; đây là nơi duy nhất sở hữu dữ liệu gốc (\emph{Single Source of Truth}) để 3 mảng chỉ mục và cây thể loại cùng trỏ tới qua con trỏ \texttt{Book*}.
+    \item \texttt{ListReader} tích hợp sẵn bảng băm \texttt{ReaderHashTable index} ánh xạ MSSV chuẩn hóa chữ thường sang con trỏ \texttt{Reader*} phục vụ tra cứu nhanh trong các giao dịch mượn -- trả.
+    \item Khi nạp tệp dữ liệu lớn, hệ thống nạp thô tuần tự trong $O(N)$ rồi chạy bộ lọc trùng (\texttt{deduplicateListBook} và \texttt{deduplicateListReader}) dùng QuickSort trên mảng tham chiếu tạm theo cặp $(\texttt{toLowerStr(id)}, \texttt{origIdx})$ trong $O(N \log N)$ mà vẫn bảo toàn thứ tự xuất hiện ban đầu.
+  \end{itemize}
+  \item \textbf{Lưu ý -- Xử lý đụng độ (Collision):} Bảng băm \texttt{ReaderHashTable} cài đặt bằng cơ chế \emph{Separate Chaining} (nối kết trực tiếp bằng \texttt{ReaderHashNode*}) với hàm băm FNV-1a 32-bit (\texttt{2166136261u}, \texttt{16777619u}) và số bucket mặc định \texttt{100003}. Sau khi nạp tệp độc giả, \texttt{rebuildReaderHash} tự động mở rộng số bucket lên $\max(2 \cdot \texttt{count} + 1, 100003)$ nhằm giữ hệ số tải $\alpha \le 0{,}5$, cho độ phức tạp trung bình $O(1)$ (xấu nhất $O(R)$).
+  \item \textbf{Mở rộng:}
+  \begin{itemize}
+    \item Có thể bổ sung tự động rehash ngay trong \texttt{addReaderBack} khi số độc giả thêm mới lúc chạy vượt ngưỡng tải $\alpha > 0{,}75$.
+    \item Có thể mở rộng thực thể phiếu mượn chi tiết \texttt{LoanRecord(readerId, bookId, dueDate)} để theo dõi hạn trả và tính phí quá hạn tự động.
+  \end{itemize}
+  \item \textbf{Lý do lựa chọn:}
+  \begin{itemize}
+    \item \textbf{Tính ổn định địa chỉ (Pointer Stability):} Nếu kho gốc dùng mảng động chứa trực tiếp \texttt{Book}, mỗi lần mảng mở rộng sẽ di chuyển toàn bộ bản ghi sang vùng nhớ mới, biến mọi con trỏ \texttt{Book*} ở các chỉ mục thành \emph{con trỏ treo (Dangling Pointers)}. Danh sách liên kết giữ bất biến địa chỉ \texttt{\&(node->data)} cho tới khi nút bị xóa.
+    \item \textbf{Hiệu năng chèn cuối và tra cứu:} Con trỏ \texttt{tail} giúp chèn cuối đạt $O(1)$; bảng băm \texttt{ReaderHashTable} giúp tra cứu 50.000 độc giả chỉ mất trung bình $0{,}83\,\mu\text{s}$/truy vấn thay vì duyệt tuyến tính $O(R)$.
+  \end{itemize}
+\end{itemize}
+
+\subsection{Chỉ mục tìm kiếm, sắp xếp và gợi ý tiền tố}
+
+\begin{itemize}
+  \item \textbf{Cấu trúc dữ liệu và giải thuật sử dụng:} Mảng động con trỏ (\texttt{DynArray}), bộ 3 chỉ mục (\texttt{SearchManager}), QuickSort chốt giữa và Tìm kiếm nhị phân.
+  \item \textbf{Mô tả:}
+  \begin{itemize}
+    \item \texttt{DynArray} cài đặt mảng động chứa các con trỏ \texttt{Book*} (8 byte/phần tử); khi đầy tự động cấp phát gấp đôi dung lượng ($\texttt{cap} \times 2$), còn khi khởi tạo hàng loạt sẽ đếm trước \texttt{total} để cấp phát vừa khít một lần.
+    \item \texttt{SearchManager} duy trì 3 mảng song song: \texttt{idList} (tăng dần theo \texttt{id} để tra cứu nhị phân $O(\log N)$), \texttt{titleList} (tăng dần theo cặp $(\texttt{title}, \texttt{id})$ để định vị chính xác và gợi ý tiền tố $O(L \cdot (\log N + K))$), và \texttt{viewList} (mảng làm việc độc lập phục vụ sắp xếp 4 tiêu chí, tìm từ khóa chuỗi con và trích xuất Top-$K$).
+    \item Toàn bộ phép so sánh chuỗi trong \texttt{quickSort} và \texttt{binarySearchId} dùng hàm so sánh tại chỗ \texttt{compareStrNoCase} (0 cấp phát Heap) kèm khóa phụ \texttt{id} (\emph{tie-breaker}).
+  \end{itemize}
+  \item \textbf{Mở rộng:}
+  \begin{itemize}
+    \item Có thể thay \texttt{quickSort} toàn mảng trong \texttt{getTopKBorrowed} bằng cấu trúc \texttt{MinHeap} kích thước $K$ để giảm độ phức tạp từ $O(N \log N)$ xuống $O(N \log K)$.
+    \item Có thể thay mảng động bằng cây cân bằng AVL/Red-Black nếu tỷ lệ thêm/xóa sách động ở quy mô triệu bản ghi rất cao.
+  \end{itemize}
+  \item \textbf{Lý do lựa chọn:}
+  \begin{itemize}
+    \item Lưu con trỏ \texttt{Book*} (8 byte) thay vì bản ghi \texttt{Book} nặng hàng trăm byte giúp hoán đổi trong \texttt{quickSort} rất nhanh và tận dụng bộ nhớ đệm CPU; nhân đôi dung lượng cho chi phí thêm cuối khấu hao $O(1)$.
+    \item Gợi ý tiền tố bằng cận dưới nhị phân trên \texttt{titleList} đạt $O(L \cdot (\log N + K))$ mà tốn $0$ byte bộ nhớ phụ so với dựng cây tiền tố Trie.
+    \item Đối với 1.000.000 đầu sách, nhóm chọn \texttt{DynArray} + Tìm kiếm nhị phân $O(\log N)$ thay vì bổ sung \texttt{BookHashTable} $O(1)$ nhằm tiết kiệm hàng chục MB bộ nhớ phụ (tránh mảng bucket lớn và hàng triệu nút rời rạc trên Heap) và giảm thời gian khởi tạo. Thực tế tìm kiếm nhị phân chỉ cần tối đa $\lceil \log_2(10^6) \rceil = 20$ bước ($\approx 2{,}34\,\mu\text{s}$/truy vấn), đồng thời \texttt{idList} phục vụ trực tiếp việc duyệt danh mục có thứ tự theo mã.
+  \end{itemize}
+\end{itemize}
+
+\subsection{Hàng đợi đặt chỗ, Ngăn xếp hoàn tác và Cây thể loại LCRS}
+
+\begin{itemize}
+  \item \textbf{Cấu trúc dữ liệu sử dụng:} Hàng đợi móc nối (\texttt{WaitQueue}), Ngăn xếp móc nối (\texttt{UndoStack}) và Cây tổng quát LCRS (\texttt{Category}).
+  \item \textbf{Mô tả:}
+  \begin{itemize}
+    \item \texttt{WaitQueue} (FIFO, \texttt{queue\_stack.h/.cpp}) quản lý yêu cầu đặt chỗ bằng cặp con trỏ \texttt{frontNode}, \texttt{rearNode}, kết hợp các hàm kiểm tra giữ chỗ (\texttt{countWaitForBook}, \texttt{isFirstWaitForBook}), rút theo mã sách (\texttt{popFirstForBook}) và chèn lại đầu hàng khi hoàn tác (\texttt{enqueueWaitFront}).
+    \item \texttt{UndoStack} (LIFO, \texttt{queue\_stack.h/.cpp}) quản lý lịch sử hoàn tác 6 loại thao tác (\texttt{ADD}, \texttt{DELETE}, \texttt{EDIT}, \texttt{BORROW}, \texttt{RETURN}, \texttt{SERVE\_QUEUE}) thông qua con trỏ đỉnh \texttt{topNode}, lưu \texttt{bookData} theo giá trị (\emph{by-value copy}) kèm \texttt{readerId} và \texttt{autoAssignedReaderId}.
+    \item Cây tổng quát \texttt{Category} (\texttt{category\_tree.h/.cpp}) biểu diễn theo mô hình \emph{Con trái nhất -- Anh em kế phải} (\texttt{firstChild}, \texttt{nextSibling}), mỗi nút giữ \texttt{DynArray books} chứa con trỏ các đầu sách thuộc thể loại đó.
+  \end{itemize}
+  \item \textbf{Mở rộng:}
+  \begin{itemize}
+    \item Có thể giới hạn kích thước tối đa của \texttt{UndoStack} (mảng vòng cố định) và bổ sung \texttt{RedoStack} làm lại thao tác.
+    \item Có thể tách hàng đợi riêng theo từng mã sách hoặc lập chỉ mục phụ cho \texttt{WaitQueue} nếu số lượng đặt chỗ đồng thời $W$ rất lớn.
+  \end{itemize}
+  \item \textbf{Lý do lựa chọn:}
+  \begin{itemize}
+    \item \texttt{WaitQueue} lưu trữ móc nối không bao giờ bị ``tràn giả'' như hàng đợi mảng tịnh tiến. Các thao tác cập nhật hai đầu (\texttt{enqueueWait} phần nối \texttt{rearNode}, \texttt{enqueueWaitFront}, \texttt{dequeueWait}) đạt $O(1)$; trong khi \texttt{popFirstForBook} duyệt hàng đợi chung để rút đúng người chờ sớm nhất của một mã sách cụ thể tốn $O(W)$ xấu nhất (khớp Bảng~\ref{tab:complexity-flows}), nhưng triệt tiêu hoàn toàn hiện tượng nghẽn đầu hàng (\emph{Head-of-Line Blocking}).
+    \item \texttt{UndoStack} cho \texttt{pushUndo}/\texttt{popUndo} đạt $O(1)$ tuyệt đối và lưu bản sao giá trị độc lập nên khôi phục an toàn ngay cả khi nút sách gốc đã bị \texttt{delete} sau lệnh xóa.
+    \item Biểu diễn LCRS hỗ trợ cây phân loại có số nhánh con và độ sâu tùy ý chỉ với đúng 2 con trỏ cố định, không lãng phí bộ nhớ mảng con rỗng ở các nút lá.
+  \end{itemize}
+\end{itemize}
+
+% =============================================================================
+% CHUONG 3: THIET KE VA TRIEN KHAI CHUONG TRINH
+% =============================================================================
+\clearpage
+\section{Thiết kế và triển khai chương trình}
+
+\subsection{Tổng quan kiến trúc hệ thống}
+
+Hệ thống \texttt{LibraryManagementDSA} được phân tầng chặt chẽ thành 4 lớp kiến trúc và tách thành 5 cặp mô-đun \texttt{.h}/\texttt{.cpp} độc lập tương ứng với phân công 4 thành viên. Kiến trúc này đảm bảo mọi phụ thuộc đi theo một chiều rõ ràng, dễ kiểm thử đơn vị và biên dịch tách biệt không cần dùng từ khóa \texttt{inline}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  layer/.style={
+    draw=navyblue, line width=0.8pt, rounded corners=3pt,
+    fill=softblue, text width=14.4cm, align=center,
+    inner sep=7pt, font=\small
+  },
+  sublayer/.style={
+    draw=navyblue, line width=0.8pt, rounded corners=3pt,
+    fill=codebg, text width=6.9cm, align=center,
+    inner sep=6pt, font=\small
+  },
+  arr/.style={-{Stealth[length=2.4mm]}, thick, color=navyblue}
+]
+  \node[layer] (L4) {\textbf{Tầng Giao diện Console (\texttt{main.cpp})}\\
+    Menu 17 chức năng \texttt{[0]--[16]}, thanh trạng thái thời gian thực, bắt lỗi nhập liệu \texttt{cin}};
+
+  \node[layer, below=0.55cm of L4, fill=tablehead] (L3) {\textbf{Tầng Logic nghiệp vụ đồng bộ \& File I/O (\texttt{library\_system.h/.cpp})}\\
+    \texttt{LibrarySystem}: \texttt{buildIndexes}, \texttt{add/edit/deleteBookFlow}, \texttt{add/edit/deleteReaderFlow},\\
+    \texttt{borrow/return/serveNextInQueueFlow}, \texttt{undoFlow}, \texttt{doc/luuFileSach}, \texttt{doc/luuFileDocGia}, \texttt{freeSystem}};
+
+  \node[sublayer, anchor=north west, minimum height=2.2cm] (L2a) at ($(L3.south west)+(0,-0.65cm)$) {\textbf{Tầng Mô hình dữ liệu gốc}\\
+    \texttt{book\_reader.h/.cpp}\\
+    \texttt{Book}, \texttt{Reader}, \texttt{ListBook}, \texttt{ListReader},\\
+    \texttt{ReaderHashTable} \& lọc trùng $O(N \log N)$};
+
+  \node[sublayer, anchor=north east, minimum height=2.2cm] (L2b) at ($(L3.south east)+(0,-0.65cm)$) {\textbf{Tầng CTDL Chỉ mục, Giao dịch \& Cây}\\
+    \texttt{search\_sort.h/.cpp} (\texttt{DynArray}, \texttt{SearchManager})\\
+    \texttt{queue\_stack.h/.cpp} (\texttt{WaitQueue}, \texttt{UndoStack})\\
+    \texttt{category\_tree.h/.cpp} (Cây LCRS \texttt{Category})};
+
+  \draw[arr] (L4) -- (L3);
+  \draw[arr] (L3.south -| L2a.north) -- (L2a.north);
+  \draw[arr] (L3.south -| L2b.north) -- (L2b.north);
+\end{tikzpicture}
+\caption{Mô hình kiến trúc phân tầng 4 lớp của hệ thống \texttt{LibraryManagementDSA}}
+\label{fig:arch-layers}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  mod/.style={
+    draw=navyblue, line width=0.75pt, rounded corners=3pt,
+    fill=softblue, text width=4.45cm, minimum height=1.85cm,
+    align=center, inner sep=5pt, font=\footnotesize
+  }
+]
+  \node[mod] (M1) {\textbf{Module 1: Core \& File I/O}\\[2pt]
+    \texttt{book\_reader.h/.cpp}\\
+    \texttt{ListBook}, \texttt{ListReader}\\
+    \texttt{ReaderHashTable}, lọc trùng};
+
+  \node[mod, right=0.35cm of M1] (M2) {\textbf{Module 2: Tìm kiếm \& Sắp xếp}\\[2pt]
+    \texttt{search\_sort.h/.cpp}\\
+    \texttt{DynArray}, \texttt{SearchManager}\\
+    QuickSort, Binary Search, Top-$K$};
+
+  \node[mod, right=0.35cm of M2] (M3) {\textbf{Module 3: Queue \& Stack}\\[2pt]
+    \texttt{queue\_stack.h/.cpp}\\
+    \texttt{WaitQueue} (FIFO)\\
+    \texttt{UndoStack} (LIFO 6 lệnh)};
+
+  \node[mod, below=0.4cm of M1] (M4) {\textbf{Module 4: Cây Thể loại LCRS}\\[2pt]
+    \texttt{category\_tree.h/.cpp}\\
+    \texttt{Category} (\texttt{firstChild}, \texttt{nextSibling})\\
+    Duyệt Pre-order / Post-order};
+
+  \node[mod, below=0.4cm of M2] (M5) {\textbf{Module 5: Điều phối đồng bộ}\\[2pt]
+    \texttt{library\_system.h/.cpp}\\
+    Luồng CRUD, Mượn--Trả, Undo\\
+    Đọc/Ghi \texttt{data.txt}, \texttt{readers.txt}};
+
+  \node[mod, below=0.4cm of M3] (M6) {\textbf{Module 6: Giao diện \& Kiểm thử}\\[2pt]
+    \texttt{main.cpp} (Menu 17 chức năng)\\
+    \texttt{test\_benchmark.cpp}\\
+    28 Unit Tests \& Benchmark 1M/50k};
+\end{tikzpicture}
+\caption{Kiến trúc 6 Module chức năng tách biệt theo các cặp tệp \texttt{.h}/\texttt{.cpp}}
+\label{fig:arch-modules}
+\end{figure}
+
+\subsection{Thiết kế các cấu trúc Model (\texttt{book\_reader.h/.cpp})}
+
+\subsubsection{Cấu trúc \texttt{Book}, \texttt{Reader} và danh sách móc nối gốc}
+
+Các cấu trúc mô hình dữ liệu gốc được khai báo tường minh trong \texttt{book\_reader.h} và cài đặt phần thân hàm trong \texttt{book\_reader.cpp}:
+
+\begin{lstlisting}[caption={Khai báo cấu trúc \texttt{Book}, \texttt{Reader}, \texttt{ListBook}, \texttt{ListReader} trong \texttt{book\_reader.h}}]
+struct Book {
+    string id;          // Ma sach duy nhat (khoa chinh & tie-breaker)
+    string title;       // Ten sach
+    string author;      // Tac gia
+    string category;    // Ten the loai (dinh vi nhanh tren cay LCRS)
+    int pubYear;        // Nam xuat ban
+    int quantity;       // Tong so ban sach trong kho
+    int available;      // So ban hien con co the muon (<= quantity)
+    int borrowCount;    // Tong so luot da duoc muon
+};
+
+struct Node {
+    Book data;
+    Node* next;
+};
+
+struct Reader {
+    string id;          // Ma doc gia / MSSV (duy nhat)
+    string fullName;    // Ho va ten
+    string className;   // Lop / Khoa vien
+    string phone;       // So dien thoai lien he
+    int borrowedCount;  // So cuon sach hien dang muon
+};
+
+struct NodeReader {
+    Reader data;
+    NodeReader* next;
+};
+
+struct ListBook {
+    Node* head = nullptr;
+    Node* tail = nullptr;
+    int count = 0;
+};
+
+struct ListReader {
+    NodeReader* head = nullptr;
+    NodeReader* tail = nullptr;
+    int count = 0;
+    ReaderHashTable index; // Bang bam chi muc doc gia O(1)
+};
+\end{lstlisting}
+
+\textbf{Lý do lựa chọn:} Tách biệt dữ liệu (\texttt{Book}, \texttt{Reader}) khỏi nút liên kết để dùng lưu trữ móc nối~\cite{nghia2013}: cấp phát động không giới hạn và giữ bất biến địa chỉ \texttt{\&(node->data)} cho các mảng chỉ mục trỏ tới mà không sợ con trỏ treo. Bổ sung con trỏ \texttt{tail} cho chèn cuối $O(1)$ và tích hợp \texttt{ReaderHashTable} (\emph{Separate Chaining}) giúp tra cứu độc giả đạt $O(1)$ trung bình.
+
+\begin{lstlisting}[caption={Thêm cuối $O(1)$ và cập nhật bảo toàn bất biến tồn kho trong \texttt{book\_reader.cpp}}]
+Book* addBookBack(ListBook &list, const Book &b) {
+    Book cleanBook = b;
+    cleanBook.id       = sanitizeField(cleanBook.id);
+    cleanBook.title    = sanitizeField(cleanBook.title);
+    cleanBook.author   = sanitizeField(cleanBook.author);
+    cleanBook.category = sanitizeField(cleanBook.category);
+    Node* newNode = createNodeBook(cleanBook);
+    if (list.head == nullptr) {
+        list.head = list.tail = newNode;
+    } else {
+        list.tail->next = newNode;
+        list.tail = newNode;
+    }
+    list.count++;
+    return &(newNode->data);
+}
+
+bool updateBookFields(Book* book, const string &newTitle,
+                      const string &newAuthor, const string &newCategory,
+                      int newPubYear, int newQuantity) {
+    if (book == nullptr) return false;
+    int borrowed = book->quantity - book->available;
+    if (newQuantity >= 0 && newQuantity < borrowed) {
+        cout << "  [!] Tong so luong moi (" << newQuantity
+             << ") nho hon so sach dang muon (" << borrowed << ").\n";
+        return false;
+    }
+    string cleanTitle  = sanitizeField(newTitle);
+    string cleanAuthor = sanitizeField(newAuthor);
+    string cleanCat    = sanitizeField(newCategory);
+    if (!cleanTitle.empty())  book->title    = cleanTitle;
+    if (!cleanAuthor.empty()) book->author   = cleanAuthor;
+    if (!cleanCat.empty())    book->category = cleanCat;
+    if (newPubYear > 0)       book->pubYear  = newPubYear;
+    if (newQuantity >= 0) {
+        book->quantity  = newQuantity;
+        book->available = newQuantity - borrowed;
+    }
+    return true;
+}
+\end{lstlisting}
+
+\textbf{Lý do lựa chọn:} \texttt{addBookBack} chuẩn hóa dữ liệu (\texttt{sanitizeField}) và nối trực tiếp vào \texttt{tail} trong $O(1)$, trả về con trỏ gốc cho tầng chỉ mục. \texttt{updateBookFields} kiểm tra bất biến $0 \le \texttt{available} \le \texttt{quantity}$ theo nguyên lý toàn vẹn ADT~\cite{hust_dsa,nghia2013}; khi nạp tệp lớn, bộ lọc trùng dùng QuickSort theo $(\texttt{id}, \texttt{origIdx})$ đạt $O(N \log N)$ thay vì dò trùng $O(N^2)$.
+
+\subsection{Thiết kế các cấu trúc dữ liệu cơ bản}
+
+\subsubsection{Cấu trúc \texttt{DynArray} và \texttt{SearchManager} (\texttt{search\_sort.h/.cpp})}
+
+\texttt{DynArray} cài đặt danh sách lưu trữ kế tiếp chứa các con trỏ \texttt{Book*}, tự động cấp phát gấp đôi dung lượng khi đầy và giải phóng riêng mảng con trỏ (không giải phóng đối tượng \texttt{Book} thuộc quyền sở hữu của \texttt{ListBook}).
+
+\begin{lstlisting}[caption={Cài đặt \texttt{DynArray} và khởi tạo 3 mảng chỉ mục trong \texttt{search\_sort.cpp}}]
+void initArray(DynArray &da, int c) {
+    da.cap = (c > 0) ? c : 8;
+    da.size = 0;
+    da.arr = new Book*[da.cap];
+}
+
+void pushArray(DynArray &da, Book* x) {
+    if (da.size == da.cap) {
+        int newCap = (da.cap > 0) ? da.cap * 2 : 8;
+        Book** t = new Book*[newCap];
+        for (int i = 0; i < da.size; i++) t[i] = da.arr[i];
+        delete[] da.arr;
+        da.arr = t;
+        da.cap = newCap;
+    }
+    da.arr[da.size++] = x;
+}
+
+void initManager(SearchManager &mgr, Node* head) {
+    int total = 0;
+    for (Node* p = head; p != nullptr; p = p->next) total++;
+    int initCap = (total > 8) ? total : 8;
+
+    initArray(mgr.idList, initCap);
+    initArray(mgr.titleList, initCap);
+    initArray(mgr.viewList, initCap);
+    for (Node* p = head; p != nullptr; p = p->next) {
+        Book* ptr = &(p->data);
+        pushArray(mgr.idList, ptr);
+        pushArray(mgr.titleList, ptr);
+        pushArray(mgr.viewList, ptr);
+    }
+    if (mgr.idList.size > 1) {
+        quickSort(mgr.idList, 0, mgr.idList.size - 1, 0, 1);
+        quickSort(mgr.titleList, 0, mgr.titleList.size - 1, 1, 1);
+    }
+}
+\end{lstlisting}
+
+\textbf{Lý do lựa chọn:} Chọn mảng động con trỏ~\cite{nghia2013} để có truy cập ngẫu nhiên $O(1)$ phục vụ QuickSort và Tìm kiếm nhị phân (điều danh sách liên kết không làm được). Lưu con trỏ \texttt{Book*} (8 byte) thay vì bản sao \texttt{Book} giúp tiết kiệm RAM và hoán đổi nhanh; chiến lược nhân đôi dung lượng (\texttt{cap * 2}) cho chi phí thêm cuối khấu hao $O(1)$, còn \texttt{initManager} đếm trước \texttt{total} để cấp phát đủ ngay một lần khi nạp 1.000.000 sách.
+
+\subsubsection{Cấu trúc \texttt{WaitQueue} thuần \texttt{struct} (\texttt{queue\_stack.h/.cpp})}
+
+Toàn bộ hàng đợi đặt chỗ được cài đặt hoàn toàn bằng \texttt{struct} và các hàm rời thao tác tường minh trên con trỏ \texttt{frontNode}, \texttt{rearNode}, giải phóng bộ nhớ bằng hàm \texttt{freeWaitQueue} khi kết thúc hệ thống:
+
+\begin{lstlisting}[caption={Cấu trúc \texttt{WaitQueue} thuần \texttt{struct} và các phép toán FIFO trong \texttt{queue\_stack.h/.cpp}}]
+struct WaitItem {
+    string readerId;
+    string bookId;
+};
+
+struct WaitNode {
+    WaitItem data;
+    WaitNode* next;
+};
+
+struct WaitQueue {
+    WaitNode* frontNode = nullptr;
+    WaitNode* rearNode  = nullptr;
+    int dem = 0;
+};
+
+bool enqueueWait(WaitQueue &q, const string &readerId, const string &bookId) {
+    string cleanR = trimStr(readerId);
+    string cleanB = trimStr(bookId);
+    if (cleanR.empty() || cleanB.empty()) return false;
+    if (containsWait(q, cleanR, cleanB)) return false;
+
+    WaitNode* newNode = new WaitNode;
+    newNode->data.readerId = cleanR;
+    newNode->data.bookId   = cleanB;
+    newNode->next = nullptr;
+
+    if (q.rearNode == nullptr) {
+        q.frontNode = q.rearNode = newNode;
+    } else {
+        q.rearNode->next = newNode;
+        q.rearNode = newNode;
+    }
+    q.dem++;
+    return true;
+}
+
+bool popFirstForBook(WaitQueue &q, const string &bookId, string &outReaderId) {
+    string key = toLowerStr(trimStr(bookId));
+    WaitNode* prev = nullptr;
+    WaitNode* cur  = q.frontNode;
+    while (cur != nullptr) {
+        if (toLowerStr(cur->data.bookId) == key) {
+            outReaderId = cur->data.readerId;
+            if (cur == q.frontNode) {
+                q.frontNode = cur->next;
+                if (q.frontNode == nullptr) q.rearNode = nullptr;
+            } else {
+                prev->next = cur->next;
+                if (cur == q.rearNode) q.rearNode = prev;
+            }
+            delete cur;
+            q.dem--;
+            return true;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
+    return false;
+}
+\end{lstlisting}
+
+\textbf{Lý do lựa chọn:} Chọn hàng đợi móc nối (\texttt{frontNode}, \texttt{rearNode})~\cite{nghia2013} để đảm bảo công bằng FIFO và tránh hiện tượng ``tràn giả'' hay giới hạn kích thước của hàng đợi mảng tĩnh. Bổ sung \texttt{popFirstForBook} ($O(W)$) cho phép rút đúng người chờ sớm nhất của một mã sách cụ thể (tránh nghẽn đầu hàng khi nhiều sách dùng chung hàng đợi), còn \texttt{enqueueWaitFront} ($O(1)$) phục vụ hoàn tác chính xác thứ tự chờ.
+
+\subsubsection{Cấu trúc \texttt{UndoStack} thuần \texttt{struct} (\texttt{queue\_stack.h/.cpp})}
+
+Tương tự hàng đợi, ngăn xếp hoàn tác được cài đặt thuần \texttt{struct} kèm các hàm rời \texttt{initUndoStack}, \texttt{pushUndo}, \texttt{popUndo}, \texttt{isUndoStackEmpty}, \texttt{undoStackSize} và \texttt{freeUndoStack}:
+
+\begin{lstlisting}[caption={Cấu trúc \texttt{UndoStack} hỗ trợ 6 loại thao tác hoàn tác trong \texttt{queue\_stack.h/.cpp}}]
+struct UndoAction {
+    string type;                 // ADD, DELETE, EDIT, BORROW, RETURN, SERVE_QUEUE
+    Book bookData;               // Ban sao gia tri doc lap, tranh con tro treo
+    string readerId;             // Ma doc gia thuc hien muon/tra
+    string autoAssignedReaderId; // Doc gia duoc tu dong cap sach tu hang cho
+};
+
+struct UndoNode {
+    UndoAction data;
+    UndoNode* next;
+};
+
+struct UndoStack {
+    UndoNode* topNode = nullptr;
+    int dem = 0;
+};
+
+void pushUndo(UndoStack &st, const string &type, const Book &b,
+              const string &readerId, const string &autoAssignedReaderId) {
+    UndoNode* newNode = new UndoNode;
+    newNode->data.type                 = type;
+    newNode->data.bookData             = b;
+    newNode->data.readerId             = readerId;
+    newNode->data.autoAssignedReaderId = autoAssignedReaderId;
+    newNode->next = st.topNode;
+    st.topNode = newNode;
+    st.dem++;
+}
+
+bool popUndo(UndoStack &st, UndoAction &outAction) {
+    if (st.topNode == nullptr) return false;
+    outAction = st.topNode->data;
+    UndoNode* temp = st.topNode;
+    st.topNode = st.topNode->next;
+    delete temp;
+    st.dem--;
+    return true;
+}
+\end{lstlisting}
+
+\textbf{Lý do lựa chọn:} Chọn ngăn xếp móc nối (LIFO)~\cite{hust_dsa,nghia2013} để mô hình hóa đúng trình tự hoàn tác ngược thời gian với chi phí \texttt{pushUndo}/\texttt{popUndo} đều $O(1)$ và không bị tràn như mảng tĩnh. Lưu \texttt{bookData} theo \emph{giá trị} thay vì con trỏ \texttt{Book*} giúp loại trừ hoàn toàn lỗi truy cập vùng nhớ đã giải phóng (\emph{Use-After-Free}) khi hoàn tác lệnh \texttt{DELETE}.
+
+\subsubsection{Cấu trúc cây tổng quát LCRS \texttt{Category} (\texttt{category\_tree.h/.cpp})}
+
+\begin{lstlisting}[caption={Cây phân loại thể loại LCRS trong \texttt{category\_tree.h/.cpp}}]
+struct Category {
+    string name;
+    DynArray books;               // Con tro Book* thuoc truc tiep the loai nay
+    Category* firstChild  = nullptr;
+    Category* nextSibling = nullptr;
+};
+
+Category* findCategory(Category* root, const string &name) {
+    if (root == nullptr) return nullptr;
+    if (toLowerStr(root->name) == toLowerStr(trimStr(name))) return root;
+    Category* found = findCategory(root->firstChild, name);
+    if (found != nullptr) return found;
+    return findCategory(root->nextSibling, name);
+}
+
+bool assignBookPtrToCategory(Category* root, const string &catName,
+                             Book* target, bool checkDup) {
+    string cleanCat = sanitizeField(catName);
+    if (root == nullptr || target == nullptr || cleanCat.empty()) return false;
+    Category* cat = findCategory(root, cleanCat);
+    if (cat == nullptr) {
+        addCategory(root, root->name, cleanCat);
+        cat = findCategory(root, cleanCat);
+    }
+    if (cat == nullptr) return false;
+    if (checkDup) {
+        for (int i = 0; i < cat->books.size; i++) {
+            if (cat->books.arr[i] == target) return false;
+        }
+    }
+    pushArray(cat->books, target);
+    return true;
+}
+
+bool removeBookFromSingleNode(Category* cat, Book* target) {
+    if (cat == nullptr || target == nullptr) return false;
+    for (int i = 0; i < cat->books.size; i++) {
+        if (cat->books.arr[i] == target) {
+            cat->books.arr[i] = cat->books.arr[--cat->books.size];
+            return true;
+        }
+    }
+    return false;
+}
+\end{lstlisting}
+
+\textbf{Lý do lựa chọn:} Biểu diễn cây tổng quát LCRS (\texttt{firstChild} -- \texttt{nextSibling})~\cite{nghia2013} quy cây bậc tùy ý về cố định 2 con trỏ/nút, tránh lãng phí mảng con rỗng ở các nút lá và mở rộng thể loại đa cấp không giới hạn. Khi gỡ sách, \texttt{removeBookFromSingleNode} đổi phần tử cuối đè lên vị trí xóa trong $O(1)$; khi nạp hàng loạt, cờ \texttt{checkDup = false} hạ chi phí dựng cây từ $O(N^2/C)$ xuống $O(N \cdot C)$, còn \texttt{freeCategoryTree} duyệt hậu thứ tự (\emph{Post-order}) để thu hồi an toàn.
+
+\subsection{Thiết kế tầng Logic nghiệp vụ và Giao diện Console}
+
+\subsubsection{Cấu trúc tổng thể \texttt{LibrarySystem} và thứ tự giải phóng}
+
+Toàn bộ trạng thái của phiên làm việc được gói trong \texttt{struct LibrarySystem} (\texttt{library\_system.h/.cpp}), khởi tạo bằng \texttt{initSystem} và thu hồi hoàn toàn bộ nhớ động theo đúng thứ tự an toàn trong \texttt{freeSystem}:
+
+\begin{lstlisting}[caption={Cấu trúc tổng thể \texttt{LibrarySystem} và giải phóng toàn hệ thống}]
+struct LibrarySystem {
+    ListBook listBook;
+    ListReader listReader;
+    SearchManager mgr;
+    WaitQueue waitQueue;
+    UndoStack undoStack;
+    Category* catRoot = nullptr;
+    int totalBorrowed = 0;          // Cap nhat O(1), tranh duyet O(N) o Menu
+};
+
+void freeSystem(LibrarySystem &sys) {
+    freeManager(sys.mgr);           // 1. Giai phong 3 mang con tro chi muc
+    freeCategoryTree(sys.catRoot);  // 2. Giai phong cay LCRS (Post-order)
+    sys.catRoot = nullptr;
+    freeWaitQueue(sys.waitQueue);   // 3. Giai phong cac nut hang doi
+    freeUndoStack(sys.undoStack);   // 4. Giai phong lich su ngan xep Undo
+    freeListBook(sys.listBook);     // 5. Thu hoi vung nho goc kho sach
+    freeListReader(sys.listReader); // 6. Thu hoi danh sach doc gia & Hash
+    sys.totalBorrowed = 0;
+}
+\end{lstlisting}
+
+\textbf{Lý do thiết kế:} Đóng gói toàn bộ trạng thái vào \texttt{LibrarySystem} kèm biến đếm \texttt{totalBorrowed} cập nhật $O(1)$ (tránh duyệt $O(N)$ trên 1.000.000 sách mỗi lần vẽ lại Menu). Trong \texttt{freeSystem}, các cấu trúc chỉ giữ con trỏ tham chiếu (\texttt{SearchManager}, \texttt{Category}) luôn được giải phóng trước vùng nhớ gốc (\texttt{ListBook}, \texttt{ListReader}) để bảo đảm 0 rò rỉ bộ nhớ và 0 con trỏ treo.
+
+\subsubsection{Giao diện Console 17 chức năng và minh họa chạy thực tế}
+
+Tệp \texttt{main.cpp} tổ chức giao diện dòng lệnh 17 chức năng (\texttt{[0]--[16]}) kèm thanh trạng thái thời gian thực hiển thị tổng số đầu sách, số độc giả, kích thước ngăn xếp Undo, số yêu cầu trong hàng đợi và tổng số bản sách đang mượn. Toàn bộ tương tác trên Terminal được chuẩn hóa theo bốn tiêu chí: (i) đọc số nguyên an toàn qua \texttt{getline} (\texttt{readIntLine}, \texttt{readOptionalIntLine}) để loại trừ lỗi trôi lệnh hoặc treo vòng lặp khi người dùng nhập sai định dạng; (ii) phản hồi trạng thái tức thời sau mọi thao tác thêm, sửa, xóa, mượn, trả, phục vụ hàng đợi (đơn lẻ hoặc hàng loạt) và hoàn tác bằng hàm \texttt{inChiTietSachConsole}; (iii) căn cột chống tràn bằng \texttt{fitColumn} kèm phân trang 20 dòng/trang cho danh mục lớn; và (iv) hiển thị hàng đợi chi tiết (\texttt{inHangDoiChiTietConsole}) kèm tên sách, tồn kho và trạng thái sẵn sàng cấp phát. Hình~\ref{fig:demo-menu} và Hình~\ref{fig:demo-tree} ghi nhận kết quả thực thi thực tế khi khởi động chương trình và hiển thị cây phân loại thể loại LCRS.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{images/img_menu.png}
+\caption{Ảnh chụp thực tế Menu Console 17 chức năng (\texttt{[0]--[16]}) và thanh trạng thái hệ thống}
+\label{fig:demo-menu}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{images/img_tree.png}
+\caption{Ảnh chụp thực tế duyệt tiền thứ tự (Pre-order) Cây phân loại thể loại LCRS}
+\label{fig:demo-tree}
+\end{figure}
+
+\subsection{Các thuật toán cốt lõi và phân tích độ phức tạp}
+
+\subsubsection{Thuật toán băm FNV-1a và Tra cứu bảng băm độc giả (\texttt{ReaderHashTable})}
+
+Để phục vụ xác thực mã độc giả theo thời gian thực khi mượn/trả sách và phát hiện trùng mã khi nạp 50.000 độc giả, nhóm cài đặt bảng băm nối kết trực tiếp (\emph{Separate Chaining}) trong \texttt{book\_reader.cpp}:
+
+\begin{lstlisting}[caption={Hàm băm FNV-1a 32-bit, chèn và tra cứu bảng băm độc giả (\texttt{book\_reader.cpp})}]
+unsigned int hashReaderKey(const string &normKey, int bucketCount) {
+    unsigned int h = 2166136261u;
+    for (size_t i = 0; i < normKey.size(); i++) {
+        h ^= (unsigned char)normKey[i];
+        h *= 16777619u;
+    }
+    return (bucketCount > 0) ? (h % (unsigned int)bucketCount) : 0u;
+}
+
+void insertReaderHash(ReaderHashTable &ht, Reader* r) {
+    if (r == nullptr) return;
+    if (ht.buckets == nullptr) initReaderHash(ht, 100003);
+    string key = toLowerStr(trimStr(r->id));
+    if (key.empty()) return;
+    unsigned int b = hashReaderKey(key, ht.bucketCount);
+    ReaderHashNode* node = new ReaderHashNode;
+    node->ptr = r;
+    node->next = ht.buckets[b];
+    ht.buckets[b] = node;
+    ht.size++;
+}
+
+Reader* findReaderHash(const ReaderHashTable &ht, const string &id) {
+    if (ht.buckets == nullptr || ht.bucketCount <= 0) return nullptr;
+    string key = toLowerStr(trimStr(id));
+    if (key.empty()) return nullptr;
+    unsigned int b = hashReaderKey(key, ht.bucketCount);
+    for (ReaderHashNode* cur = ht.buckets[b]; cur != nullptr; cur = cur->next) {
+        if (toLowerStr(cur->ptr->id) == key) return cur->ptr;
+    }
+    return nullptr;
+}
+\end{lstlisting}
+
+\paragraph*{Lý do lựa chọn (theo chương Bảng băm~\cite{hust_dsa,nghia2013}):}
+\begin{itemize}
+  \item \textbf{So với duyệt tuần tự \texttt{ListReader}:} Hạ tốc độ tra cứu độc giả từ $O(R)$ xuống $O(1)$ trung bình, tránh nút thắt $O(R^2)$ khi nạp 50.000 độc giả.
+  \item \textbf{So với địa chỉ mở (\emph{Open Addressing}):} Nối kết trực tiếp (\emph{Separate Chaining}) không bị gom cụm sơ cấp và xóa nút đơn giản không cần \emph{tombstone}.
+  \item \textbf{Chọn FNV-1a 32-bit và $M = 100.003$:} Phân tán khóa chuỗi MSSV đều; với $R = 50.000$, hệ số tải $\alpha \approx 0{,}50 < 1$ giữ độ dài chuỗi đụng độ trung bình dưới 1 nút.
+\end{itemize}
+
+\paragraph*{Phân tích độ phức tạp:}
+\begin{table}[H]
+\centering
+\caption{Độ phức tạp của nhóm thao tác trên bảng băm \texttt{ReaderHashTable}}
+\label{tab:complexity-hash}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.7cm}C{2.4cm}C{2.2cm}Y@{}}
+\toprule
+\textbf{Hàm thuật toán} & \textbf{Thời gian (TB)} & \textbf{Xấu nhất} & \textbf{Giải thích ($R$: độc giả, $M$: số thùng, $\alpha = R/M$)} \\
+\midrule
+\texttt{insertReaderHash} & $O(1)$ & $O(1)$ & Chèn đầu danh sách móc nối tại thùng \texttt{buckets[b]}. \\
+\texttt{findReaderHash} & $O(1 + \alpha)$ & $O(R)$ & Nhảy trực tiếp tới thùng \texttt{b}; với $\alpha \approx 0{,}5$ đạt $O(1)$ thực tế. \\
+\texttt{removeReaderHash} & $O(1 + \alpha)$ & $O(R)$ & Tìm và gỡ nút trong danh sách đơn của thùng \texttt{b}. \\
+\texttt{rebuildReaderHash} & $O(R + M)$ & $O(R + M)$ & Khởi tạo lại mảng thùng và băm lại toàn bộ danh sách độc giả. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{QuickSort chốt giữa và Hàm so sánh đa tiêu chí}
+
+\begin{lstlisting}[caption={Hàm \texttt{compareStrNoCase}, \texttt{compareBooks} có tie-breaker theo \texttt{id} và \texttt{quickSort} chốt giữa}]
+// So sanh chuoi khong phan biet hoa/thuong tai cho (0 cap phat Heap)
+static int compareStrNoCase(const string &a, const string &b) {
+    size_t n = (a.size() < b.size()) ? a.size() : b.size();
+    for (size_t i = 0; i < n; i++) {
+        int ca = tolower((unsigned char)a[i]);
+        int cb = tolower((unsigned char)b[i]);
+        if (ca != cb) return ca - cb;
+    }
+    if (a.size() < b.size()) return -1;
+    if (a.size() > b.size()) return 1;
+    return 0;
+}
+
+int compareBooks(Book* a, Book* b, int mode, int order) {
+    if (mode == 0) return compareStrNoCase(a->id, b->id) * order;
+    int res = 0;
+    if (mode == 1)      res = compareStrNoCase(a->title, b->title);
+    else if (mode == 2) res = a->pubYear - b->pubYear;
+    else if (mode == 3) res = a->borrowCount - b->borrowCount;
+    if (res != 0) return res * order;
+    return compareStrNoCase(a->id, b->id);
+}
+
+void quickSort(DynArray &da, int left, int right, int mode, int order) {
+    if (left >= right) return;
+    Book* pivot = da.arr[left + (right - left) / 2];
+    int i = left, j = right;
+    while (i <= j) {
+        while (compareBooks(da.arr[i], pivot, mode, order) < 0) i++;
+        while (compareBooks(da.arr[j], pivot, mode, order) > 0) j--;
+        if (i <= j) {
+            swap(da.arr[i], da.arr[j]);
+            i++;
+            j--;
+        }
+    }
+    if (left < j)  quickSort(da, left, j, mode, order);
+    if (i < right) quickSort(da, i, right, mode, order);
+}
+\end{lstlisting}
+
+\paragraph*{Lý do lựa chọn (theo chương Sắp xếp~\cite{hust_dsa,nghia2013}):}
+\begin{itemize}
+  \item \textbf{So với Merge Sort và các thuật toán $O(N^2)$:} QuickSort đạt $O(N \log N)$ trung bình, sắp xếp tại chỗ (\emph{in-place}) nên tiết kiệm $\sim 8$ MB mảng phụ của Merge Sort ở $N = 10^6$ và tận dụng tốt bộ nhớ đệm CPU.
+  \item \textbf{Chốt giữa \& khóa phụ \texttt{id}:} Chọn chốt \texttt{left + (right - left)/2} ngăn suy biến $O(N^2)$ trên tệp đã sắp sẵn theo mã sách; khóa phụ \texttt{id} tạo thứ tự toàn phần nghiêm ngặt, khắc phục tính không ổn định khi trùng tên hoặc đồng hạng Top-$K$.
+  \item \textbf{So sánh tại chỗ \texttt{compareStrNoCase}:} Loại bỏ hoàn toàn cấp phát chuỗi tạm trên Heap trong hàng chục triệu phép so sánh chuỗi.
+\end{itemize}
+
+\paragraph*{Phân tích độ phức tạp:}
+
+\begin{table}[H]
+\centering
+\caption{Độ phức tạp của thuật toán \texttt{quickSort} trên mảng con trỏ \texttt{DynArray}}
+\label{tab:complexity-qs}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}C{2.4cm}C{2.4cm}Y@{}}
+\toprule
+\textbf{Trường hợp} & \textbf{Thời gian} & \textbf{Không gian} & \textbf{Giải thích} \\
+\midrule
+Tốt nhất & $O(N \log N)$ & $O(\log N)$ & Chốt giữa chia mảng thành hai nửa cân bằng. \\
+Trung bình & $O(N \log N)$ & $O(\log N)$ & Sắp xếp tại chỗ, chỉ hoán đổi con trỏ 8 byte. \\
+Xấu nhất & $O(N^2)$ & $O(N)$ & Chỉ xảy ra với hoán vị nghịch thế đặc biệt đối với chốt giữa. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Tìm kiếm nhị phân chính xác và Tìm kiếm cận dưới tiền tố}
+
+\begin{lstlisting}[caption={Tìm kiếm nhị phân mã sách, cận dưới tiền tố và gợi ý tự động (\texttt{search\_sort.cpp})}]
+int binarySearchId(const DynArray &idList, int left, int right,
+                   const string &targetId) {
+    string key = trimStr(targetId);
+    int l = left;
+    int r = right;
+    while (l <= r) {
+        int mid = l + (r - l) / 2;
+        int cmp = compareStrNoCase(idList.arr[mid]->id, key);
+        if (cmp == 0) return mid;
+        if (cmp > 0) r = mid - 1;
+        else l = mid + 1;
+    }
+    return -1;
+}
+
+int binarySearchPrefix(const DynArray &titleList, int left, int right,
+                       const string &normPre, int bestPos) {
+    if (left > right) return bestPos;
+    int mid = left + (right - left) / 2;
+    if (compareStrNoCase(titleList.arr[mid]->title, normPre) >= 0) {
+        return binarySearchPrefix(titleList, left, mid - 1, normPre, mid);
+    }
+    return binarySearchPrefix(titleList, mid + 1, right, normPre, bestPos);
+}
+
+void suggestBooks(const DynArray &titleList, const string &prefix,
+                  DynArray &res, int maxResults) {
+    string normPre = toLowerStr(trimStr(prefix));
+    int startPos = binarySearchPrefix(titleList, 0, titleList.size - 1, normPre);
+    if (startPos == -1) return;
+    size_t preLen = normPre.length();
+    for (int i = startPos; i < titleList.size; i++) {
+        if (maxResults > 0 && res.size >= maxResults) break;
+        string curTitle = toLowerStr(titleList.arr[i]->title);
+        if (curTitle.size() >= preLen && curTitle.compare(0, preLen, normPre) == 0) {
+            pushArray(res, titleList.arr[i]);
+        } else {
+            break;
+        }
+    }
+}
+\end{lstlisting}
+
+\paragraph*{Lý do lựa chọn (theo chương Tìm kiếm~\cite{hust_dsa,nghia2013}):}
+\begin{itemize}
+  \item \textbf{So với tìm kiếm tuần tự:} Hạ tra cứu mã sách từ $O(N)$ xuống $O(\log N)$ ($\le 20$ bước với $N = 10^6$, thực đo $2{,}34\,\mu\text{s}$); cài đặt vòng lặp cho không gian phụ $O(1)$.
+  \item \textbf{So với cây tiền tố (Trie):} Tìm cận dưới (\texttt{binarySearchPrefix}) kết hợp quét tối đa $K$ kết quả khớp trên \texttt{titleList} đạt $O(L \cdot (\log N + K))$ mà không tốn hàng trăm MB RAM và tránh phân mảnh Heap như Trie.
+  \item \textbf{So với thêm \texttt{BookHashTable} $O(1)$:} Tái sử dụng trực tiếp \texttt{idList} (vốn cần để duyệt danh sách sách có thứ tự) giúp tiết kiệm hàng chục MB bộ nhớ bảng băm và giảm thời gian khởi tạo.
+\end{itemize}
+
+\paragraph*{Phân tích độ phức tạp:}
+
+\begin{table}[H]
+\centering
+\caption{Độ phức tạp của nhóm thuật toán tìm kiếm, gợi ý và thống kê Top-$K$}
+\label{tab:complexity-search}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.9cm}C{2.7cm}C{2.1cm}Y@{}}
+\toprule
+\textbf{Hàm thuật toán} & \textbf{Thời gian} & \textbf{Không gian} & \textbf{Đặc điểm cài đặt} \\
+\midrule
+\texttt{binarySearchId} & $O(\log N)$ & $O(1)$ & Vòng lặp trên \texttt{idList}, so sánh tại chỗ bằng \texttt{compareStrNoCase}. \\
+\texttt{binarySearchTitleExact} & $O(\log N)$ & $O(1)$ & Vòng lặp, phân định trùng tên bằng tie-breaker \texttt{id}. \\
+\texttt{suggestBooks} & $O(L \cdot (\log N + K))$ & $O(K)$ & Tìm cận dưới nhị phân + quét đúng $K$ kết quả khớp. \\
+\texttt{searchKeyword} & $O(N \cdot \overline{L})$ & $O(K)$ & Quét chuỗi con theo tên hoặc tác giả trên \texttt{viewList}. \\
+\texttt{getTopKBorrowed} & $O(N \log N + K)$ & $O(\log N + K)$ & Sắp xếp \texttt{viewList} giảm dần lượt mượn, giữ nguyên 2 chỉ mục chính. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{4pt}
+\raggedright\footnotesize\textit{Chú thích:} $N$ là tổng số đầu sách trong kho; $K$ là số kết quả trả về; $L$ là độ dài chuỗi tiền tố hoặc từ khóa tìm kiếm; $\overline{L}$ ($L_{\text{tb}}$) là độ dài trung bình của tên sách hoặc tên tác giả.
+\end{table}
+
+\subsubsection{Đồng bộ CRUD, Mượn -- Trả kết hợp Hàng đợi và Hoàn tác 6 thao tác}
+
+\begin{lstlisting}[caption={Luồng mượn có giữ chỗ, xóa an toàn bộ nhớ và trả sách tự động cấp phát cho hàng đợi (\texttt{library\_system.cpp})}]
+bool borrowBookFlow(LibrarySystem &sys, const string &readerId,
+                    const string &bookId, bool recordUndo) {
+    Reader* r = findReaderById(sys.listReader, readerId);
+    if (r == nullptr) return false; // Chan ma doc gia chua dang ky
+    int idx = binarySearchId(sys.mgr.idList, 0, sys.mgr.idList.size - 1, bookId);
+    if (idx == -1) return false;
+    Book* book = sys.mgr.idList.arr[idx];
+    int waiting = countWaitForBook(sys.waitQueue, book->id);
+    if (book->available > 0) {
+        bool fromQueue = false;
+        if (waiting > 0 && book->available <= waiting) {
+            if (isFirstWaitForBook(sys.waitQueue, readerId, book->id)) {
+                string served = "";
+                popFirstForBook(sys.waitQueue, book->id, served);
+                fromQueue = true;
+            } else {
+                enqueueWait(sys.waitQueue, readerId, book->id);
+                return false; // Giu cho cho nguoi da dat truoc
+            }
+        }
+        book->available--;
+        book->borrowCount++;
+        r->borrowedCount++;
+        sys.totalBorrowed++;
+        if (recordUndo) pushUndo(sys.undoStack, fromQueue ? "SERVE_QUEUE" : "BORROW", *book, readerId);
+        return true;
+    }
+    enqueueWait(sys.waitQueue, readerId, book->id);
+    return false;
+}
+
+bool deleteBookFlow(LibrarySystem &sys, const string &id, bool recordUndo) {
+    int idx = binarySearchId(sys.mgr.idList, 0, sys.mgr.idList.size - 1, id);
+    if (idx == -1) return false;
+    Book* target = sys.mgr.idList.arr[idx];
+    if (target->quantity - target->available > 0) return false; // Chan xoa
+
+    // Go het con tro o chi muc & cay truoc khi giai phong nut goc
+    removeBookFromManager(sys.mgr, target);
+    removeBookFromTree(sys.catRoot, target, target->category);
+    Book backup;
+    if (removeBookById(sys.listBook, target->id, backup)) {
+        if (recordUndo) pushUndo(sys.undoStack, "DELETE", backup);
+        return true;
+    }
+    return false;
+}
+
+bool returnBookFlow(LibrarySystem &sys, const string &bookId,
+                    const string &readerId, bool recordUndo) {
+    int idx = binarySearchId(sys.mgr.idList, 0, sys.mgr.idList.size - 1, bookId);
+    if (idx == -1) return false;
+    Book* book = sys.mgr.idList.arr[idx];
+    if (book->available >= book->quantity) return false;
+
+    book->available++;
+    if (!trimStr(readerId).empty()) {
+        Reader* retR = findReaderById(sys.listReader, readerId);
+        if (retR != nullptr && retR->borrowedCount > 0) retR->borrowedCount--;
+    }
+
+    string nextReader = "";
+    if (popFirstForBook(sys.waitQueue, book->id, nextReader)) {
+        book->available--;
+        book->borrowCount++;
+        Reader* waitR = findReaderById(sys.listReader, nextReader);
+        if (waitR != nullptr) waitR->borrowedCount++;
+    }
+    if (recordUndo) {
+        pushUndo(sys.undoStack, "RETURN", *book, trimStr(readerId), nextReader);
+    }
+    return true;
+}
+\end{lstlisting}
+
+\paragraph*{Lý do thiết kế tầng điều phối tập trung:} Gom toàn bộ luồng CRUD, Mượn -- Trả và Hoàn tác về \texttt{library\_system.cpp} để đảm bảo đồng bộ nguyên tử giữa 6 cấu trúc dữ liệu: \texttt{borrowBookFlow} xác thực độc giả qua bảng băm $O(1)$ và giữ chỗ FIFO; \texttt{deleteBookFlow} luôn gỡ con trỏ khỏi chỉ mục và cây LCRS trước khi giải phóng nút gốc (tránh con trỏ treo); \texttt{returnBookFlow} tự động cấp sách cho người chờ sớm nhất và ghi đủ \texttt{nextReader} vào \texttt{UndoStack} để hoàn nguyên chính xác.
+
+\paragraph*{Phân tích độ phức tạp:}
+\begin{table}[H]
+\centering
+\caption{Tổng hợp độ phức tạp các luồng nghiệp vụ đồng bộ và đọc/ghi tệp}
+\label{tab:complexity-flows}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.9cm}C{2.9cm}C{1.9cm}Y@{}}
+\toprule
+\textbf{Luồng nghiệp vụ} & \textbf{Thời gian (TB)} & \textbf{Không gian} & \textbf{Đặc điểm cài đặt ($N$: sách, $R$: độc giả, $C$: thể loại, $W$: hàng chờ)} \\
+\midrule
+\texttt{docFileSach} & $O(N \log N)$ & $O(N)$ & Nạp $O(N)$ + lọc trùng bằng QuickSort $O(N \log N)$. \\
+\texttt{buildIndexes} & $O(N \log N + N \cdot C)$ & $O(N)$ & Dựng 3 mảng chỉ mục + gắn sách lên cây LCRS (\texttt{checkDup=false}). \\
+\texttt{add/edit/deleteBookFlow} & $O(N + C)$ & $O(1)$ & Định vị nhị phân $O(\log N)$ + cập nhật mảng chỉ mục và cây LCRS. \\
+\texttt{borrowBookFlow} & $O(\log N + W)$ & $O(1)$ & Tra độc giả Hash $O(1)$ TB ($O(R)$ xấu nhất) + tìm sách $O(\log N)$ + giữ chỗ hàng đợi. \\
+\texttt{returnBookFlow} & $O(\log N + W)$ & $O(1)$ & Nhận trả + \texttt{popFirstForBook} $O(W)$ tự động cấp sách cho người chờ sớm nhất. \\
+\texttt{serveNextInQueueFlow} & $O(W \cdot \log N)$ & $O(1)$ & Duyệt tìm yêu cầu sớm nhất có \texttt{available > 0}, hỗ trợ phục vụ hàng loạt. \\
+\texttt{undoFlow} & $O(N + C)$ / $O(\log N)$ & $O(1)$ & \texttt{popUndo} $O(1)$ + chạy luồng nghịch đảo với cờ \texttt{recordUndo = false}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+% CHUONG 4: KIEM THU VA DANH GIA HIEU NANG
+% =============================================================================
+\clearpage
+\section{Kiểm thử và đánh giá hiệu năng}
+
+\subsection{Tổng quan bộ kiểm thử tự động}
+
+Để xác minh tính đúng đắn của toàn bộ cấu trúc dữ liệu tự cài đặt và các luồng đồng bộ trong \texttt{LibraryManagementDSA}, nhóm xây dựng tệp \texttt{test\_benchmark.cpp} gồm 28 ca kiểm thử tự động (Unit Tests) chia làm 6 nhóm chức năng, kết hợp kiểm tra rò rỉ bộ nhớ và hành vi bất định bằng \texttt{-fsanitize=address,undefined} (ASan/UBSan). Toàn bộ 28/28 ca kiểm thử vượt qua thành công với 0 cảnh báo biên dịch (\texttt{-Wall -Wextra}) và 0 byte rò rỉ bộ nhớ.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp kết quả thực thi bộ 28 ca kiểm thử tự động (\texttt{test\_benchmark.cpp})}
+\label{tab:test-summary}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{5.1cm}C{1.8cm}C{2.1cm}Y@{}}
+\toprule
+\textbf{Nhóm kiểm thử} & \textbf{Số test} & \textbf{Kết quả} & \textbf{Phạm vi xác minh chính} \\
+\midrule
+\texttt{BookLinkedListAndCRUDTests} & 5 & 5/5 PASS & Thêm/sửa/xóa sách, chặn trùng mã, bất biến tồn kho, chặn xóa khi đang mượn. \\
+\texttt{ReaderCRUDTests} & 4 & 4/4 PASS & Thêm/tìm/sửa/xóa độc giả, giữ nguyên trường bỏ trống, chặn xóa khi còn giữ sách. \\
+\texttt{SearchAndSortTests} & 5 & 5/5 PASS & Binary Search không phân biệt hoa/thường, gợi ý tiền tố, từ khóa, QuickSort, Top-$K$. \\
+\texttt{BorrowReturnAndQueueTests} & 6 & 6/6 PASS & Mượn trừ kho, giữ chỗ hàng đợi, tự xếp hàng chống trùng, trả tự chuyển giao FIFO, phục vụ đơn lẻ và hàng loạt không nghẽn đầu hàng. \\
+\texttt{UndoStackTests} & 4 & 4/4 PASS & Hoàn tác LIFO cho cả 6 lệnh (\texttt{ADD}, \texttt{EDIT}, \texttt{DELETE}, \texttt{BORROW}, \texttt{RETURN}, \texttt{SERVE\_QUEUE}). \\
+\texttt{CategoryTreeAndFileIOTests} & 4 & 4/4 PASS & Cây LCRS, lưu/đọc 8 trường \& 5 trường, tương thích 6 trường, lọc dữ liệu bẩn \& ký tự \texttt{'|'}. \\
+\midrule
+\textbf{Tổng cộng} & \textbf{28} & \textbf{28/28 PASS} & \textbf{Hoàn thành trong 9,501 ms (-O2) và 12,050 ms (ASan/UBSan, 0 Memory Leaks)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{images/img_tests.png}
+\caption{Ảnh chụp thực tế kết quả chạy chi tiết 28/28 ca kiểm thử thuộc 6 nhóm trên Terminal}
+\label{fig:test-pass-log}
+\end{figure}
+
+\subsection{Đánh giá hiệu năng thực nghiệm}
+
+\subsubsection{Môi trường và tập dữ liệu đo kiểm}
+
+\begin{itemize}
+  \item \textbf{Môi trường \& Trình biên dịch:} Trình biên dịch \texttt{g++} (GCC/MinGW-w64) với cờ tối ưu \texttt{-std=c++17 -O2 -Wall -Wextra} và kiểm định bộ nhớ bằng \texttt{-fsanitize=address,undefined}, đo thời gian bằng \texttt{std::chrono::high\_resolution\_clock}.
+  \item \textbf{Tập dữ liệu Benchmark:} Sinh ngẫu nhiên có thể tái lập (\texttt{seed = 20260520}) gồm $N = 1.000.000$ đầu sách thuộc 10 thể loại chuyên môn phân tầng trên cây LCRS và $R = 50.000$ độc giả, thực hiện đầy đủ các tác vụ nạp/lưu tệp, dựng chỉ mục, truy vấn Binary Search, tra cứu Hash $O(1)$ độc giả, gợi ý tiền tố, tìm từ khóa, QuickSort, Top-10 và cặp giao dịch Mượn -- Hoàn tác.
+\end{itemize}
+
+\subsubsection{Kết quả đo thực tế trên tập dữ liệu 1.000.000 đầu sách}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{images/img_benchmark.png}
+\caption{Ảnh chụp thực tế bảng tổng kết 28/28 PASS và kết quả Benchmark trên 1.000.000 đầu sách \& 50.000 độc giả}
+\label{fig:benchmark-real}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp số liệu đo hiệu năng thực nghiệm ($N = 1.000.000$ sách, $R = 50.000$ độc giả)}
+\label{tab:benchmark-results}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{5.1cm}C{2.4cm}C{2.6cm}Y@{}}
+\toprule
+\textbf{Tác vụ đo kiểm} & \textbf{Độ phức tạp} & \textbf{Tổng thời gian} & \textbf{Trung bình / Nhận xét} \\
+\midrule
+Đọc tệp + lọc trùng 1.000.000 sách & $O(N \log N)$ & 2.098,934 ms & 2,10 $\mu$s / dòng (\texttt{docFileSach}) \\
+Đọc tệp + lọc trùng 50.000 độc giả + Hash & $O(R \log R)$ & 76,586 ms & 1,53 $\mu$s / dòng (\texttt{docFileDocGia}) \\
+Dựng \texttt{SearchManager} (2$\times$QuickSort 1M) & $O(N \log N)$ & 11.584,111 ms & Thực hiện 1 lần khi khởi động \\
+Dựng cây thể loại LCRS & $O(N \cdot C)$ & 1.802,986 ms & Thực hiện 1 lần (\texttt{checkDup = false}) \\
+100.000 lần \texttt{binarySearchId} (1M) & $O(\log N)$ & 234,394 ms & 2,34 $\mu$s / truy vấn (100.000 hits) \\
+50.000 lần \texttt{findReaderHash} & $O(1)$ TB & 41,732 ms & 0,83 $\mu$s / truy vấn (50.000 hits) \\
+1.000 lần gợi ý tiền tố \texttt{suggestBooks} & $O(L \cdot (\log N + K))$ & 3,489 ms & 3,49 $\mu$s / truy vấn (top-20) \\
+10 lần tìm từ khóa \texttt{searchKeyword} (1M) & $O(N \cdot \overline{L})$ & 955,321 ms & 95,532 ms / truy vấn (dừng ở 50 hits/lần) \\
+\texttt{quickSort} 1.000.000 sách (\texttt{pubYear}) & $O(N \log N)$ & 2.635,426 ms & Sắp xếp tại chỗ trên \texttt{viewList} \\
+Trích xuất Top-10 lượt mượn (1M) & $O(N \log N)$ & 1.213,072 ms & Không làm hỏng \texttt{idList}, \texttt{titleList} \\
+10.000 lần \texttt{borrowBookFlow} & $O(\log N + W)$ & 45,835 ms & 4,58 $\mu$s / giao dịch (BS+Hash+Undo) \\
+10.000 lần \texttt{undoFlow} (\texttt{BORROW}) & $O(\log N)$ & 32,412 ms & 3,24 $\mu$s / thao tác hoàn tác \\
+Lưu 1.000.000 sách + 50.000 độc giả & $O(N + R)$ & 1.042,009 ms & Ghi chuẩn hóa ra tệp văn bản \\
+Giải phóng 100\% bộ nhớ Heap & $O(N + R + C)$ & 268,821 ms & 0 rò rỉ bộ nhớ (\texttt{freeSystem}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Nhận xét kết quả thực nghiệm}
+
+\begin{itemize}
+  \item \textbf{Hiệu quả vượt trội của kiến trúc đa chỉ mục:} Trên quy mô $N = 1.000.000$ đầu sách và $R = 50.000$ độc giả, tra cứu mã sách bằng \texttt{binarySearchId} đạt trung bình 2,34 $\mu$s/truy vấn và tra cứu độc giả bằng \texttt{ReaderHashTable} $O(1)$ đạt 0,83 $\mu$s/truy vấn. Tương tự, gợi ý tiền tố \texttt{suggestBooks} chỉ mất 3,49 $\mu$s/truy vấn, nhanh hơn 27.000 lần so với quét chuỗi con tuyến tính \texttt{searchKeyword} (kể cả khi dừng sớm ở 50 kết quả đầu với mức 95,532 ms/truy vấn).
+  \item \textbf{Khởi động ổn định và giao dịch tức thời:} Toàn bộ chu trình benchmark đầu-cuối (đọc tệp, lọc trùng, dựng 3 mảng chỉ mục + cây LCRS, thực thi hàng trăm nghìn truy vấn/giao dịch, lưu tệp và giải phóng Heap) hoàn tất trong 22,036 giây. Sau khi khởi động, các giao dịch mượn sách và hoàn tác đạt tốc độ 3,24--4,58 $\mu$s/lần, đáp ứng mượt mà yêu cầu vận hành thư viện quy mô lớn.
+\end{itemize}
+
+% =============================================================================
+% CHUONG 5: PHAN CONG CONG VIEC
+% =============================================================================
+\clearpage
+\section{Phân công công việc}
+
+Nhóm 4 gồm 4 thành viên thống nhất phân chia rõ trách nhiệm theo từng mô-đun độc lập (4 cặp tệp cốt lõi + tích hợp, kiểm thử và báo cáo), đảm bảo mỗi thành viên đều trực tiếp cài đặt cấu trúc dữ liệu bằng con trỏ động và phối hợp kiểm thử chéo lẫn nhau:
+
+\begin{table}[H]
+\centering
+\caption{Bảng phân công công việc chi tiết của Nhóm 4 -- Lớp 174348}
+\label{tab:work-allocation}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}C{0.7cm}L{3.0cm}Y L{3.35cm}C{1.9cm}@{}}
+\toprule
+\textbf{STT} & \textbf{Thành viên} & \textbf{Nội dung công việc và tệp phụ trách} & \textbf{Sản phẩm chính} & \textbf{Đánh giá} \\
+\midrule
+1 & \textbf{Tô Vĩnh Dũng}\newline (202518748) & Khảo sát bài toán, thiết kế cấu trúc gốc \texttt{Book}, \texttt{Reader}; cài đặt danh sách liên kết đơn \texttt{ListBook}, \texttt{ListReader} có \texttt{head}/\texttt{tail}, bảng băm độc giả \texttt{ReaderHashTable} (FNV-1a, Separate Chaining); CRUD gốc, chuẩn hóa chuỗi và thuật toán lọc trùng $O(N \log N)$ cho nạp tệp lớn. & \texttt{book\_reader.h}\newline \texttt{book\_reader.cpp} & Hoàn thành tốt \\
+\midrule
+2 & \textbf{Hồ Văn Thiện}\newline (202518702) & Thiết kế và cài đặt mảng động con trỏ \texttt{DynArray}, bộ quản lý 3 mảng chỉ mục song song \texttt{SearchManager}; lập trình \texttt{compareBooks} có tie-breaker, \texttt{quickSort} chốt giữa, 3 biến thể tìm kiếm nhị phân, gợi ý tiền tố, từ khóa và thống kê Top-$K$; tham gia xây dựng kịch bản benchmark. & \texttt{search\_sort.h}\newline \texttt{search\_sort.cpp}\newline \texttt{test\_benchmark.cpp} & Hoàn thành tốt \\
+\midrule
+3 & \textbf{Đinh Minh Hiếu}\newline (202518756) & Thiết kế và cài đặt thuần \texttt{struct} Hàng đợi đặt chỗ \texttt{WaitQueue} (FIFO, chống trùng lặp, \texttt{popFirstForBook}, \texttt{enqueueWaitFront}) và Ngăn xếp hoàn tác \texttt{UndoStack} (LIFO, lưu bản sao giá trị hỗ trợ 6 loại thao tác); phối hợp xây dựng luồng Mượn -- Trả -- Hoàn tác. & \texttt{queue\_stack.h}\newline \texttt{queue\_stack.cpp} & Hoàn thành tốt \\
+\midrule
+4 & \textbf{Bùi Đức Khiêm}\newline (202518637) & Thiết kế và cài đặt Cây tổng quát phân loại thể loại LCRS \texttt{Category} (duyệt Pre-order/Post-order, tối ưu \texttt{checkDup}); tích hợp tầng nghiệp vụ đồng bộ \texttt{LibrarySystem}, Đọc/Ghi tệp, giao diện Menu Console 17 chức năng, chạy kiểm thử ASan và tổng hợp báo cáo LaTeX. & \texttt{category\_tree.h/.cpp}\newline \texttt{library\_system.h/.cpp}\newline \texttt{main.cpp}, Báo cáo & Hoàn thành tốt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+% CHUONG 6: TONG KET
+% =============================================================================
+\section{Tổng kết}
+
+Đề tài đã hoàn thiện trọn vẹn Hệ thống Quản lý Thư viện bằng ngôn ngữ C++17 theo kiến trúc mô-đun hóa chuẩn \texttt{.h}/\texttt{.cpp}, cung cấp 17 chức năng tương tác qua giao diện dòng lệnh, đáp ứng đầy đủ các nghiệp vụ từ quản lý danh mục sách và hồ sơ độc giả, phân loại trên cây thể loại nhiều cấp, điều phối mượn -- trả có hàng đợi đặt chỗ, hoàn tác đa bước 6 thao tác, tra cứu -- gợi ý -- xếp hạng Top-$K$ đến lưu trữ bền vững qua tệp văn bản.
+
+Toàn bộ cấu trúc dữ liệu đều được tự cài đặt từ con trỏ động thuần \texttt{struct} không dùng \texttt{class}, \texttt{inline}, \texttt{auto} hay STL container: danh sách móc nối đơn \texttt{ListBook}/\texttt{ListReader} giữ ổn định địa chỉ vùng nhớ gốc và chèn cuối $O(1)$; bộ 3 mảng con trỏ \texttt{DynArray} kết hợp \texttt{quickSort} chốt giữa và tìm kiếm nhị phân giúp tra cứu mã sách chỉ mất trung bình 2,34 $\mu$s trên $N = 1.000.000$ đầu sách; hàng đợi \texttt{WaitQueue} bảo đảm giữ chỗ nghiêm ngặt và giải quyết triệt để nghẽn đầu hàng ở cả trả sách lẫn phục vụ hàng đợi; ngăn xếp \texttt{UndoStack} bảo đảm hoàn tác không con trỏ treo; và cây tổng quát LCRS \texttt{Category} biểu diễn linh hoạt hệ thống phân cấp thể loại. Bộ 28/28 ca kiểm thử tự động vượt qua hoàn toàn và được kiểm chứng 0 lỗi bộ nhớ bằng ASan/UBSan.
+
+Trong hướng phát triển tiếp theo, hệ thống có thể mở rộng thêm bảng quản lý chi tiết từng phiếu mượn (ngày mượn, hạn trả, tính phí quá hạn tự động), bổ sung ngăn xếp \texttt{RedoStack} làm lại thao tác, nâng cấp chỉ mục khóa chính sang Cây cân bằng AVL hoặc Bảng băm (Hash Table) để đưa cả thao tác chèn/xóa động về $O(\log N)$ hoặc $O(1)$, đồng thời xây dựng giao diện đồ họa người dùng trực quan hơn.
+
+% =============================================================================
+% PHU LUC A: CAU TRUC MA NGUON & HUONG DAN BIEN DICH
+% =============================================================================
+\clearpage
+\section*{Phụ lục A: Cấu trúc mã nguồn và hướng dẫn biên dịch}
+\addcontentsline{toc}{section}{Phụ lục A: Cấu trúc mã nguồn và hướng dẫn biên dịch}
+
+Toàn bộ mã nguồn dự án được đóng gói trong thư mục \texttt{LibraryManagementDSA} gồm 15 tệp chuẩn:
+
+\begin{lstlisting}[language={}, numbers=none, caption={Cây thư mục mã nguồn dự án \texttt{LibraryManagementDSA}}]
+LibraryManagementDSA/
+|-- book_reader.h          (Khai bao Book, Reader, ListBook, ListReader, ReaderHashTable)
+|-- book_reader.cpp        (Cai dat CRUD goc, Bang bam doc gia, chuan hoa & loc trung O(N log N))
+|-- search_sort.h          (Khai bao DynArray, SearchManager, Sort & Search)
+|-- search_sort.cpp        (Cai dat QuickSort, Binary Search, Prefix, Top-K)
+|-- queue_stack.h          (Khai bao thuan struct WaitQueue & UndoStack)
+|-- queue_stack.cpp        (Cai dat FIFO Queue & LIFO UndoStack)
+|-- category_tree.h        (Khai bao cay tong quat LCRS Category)
+|-- category_tree.cpp      (Cai dat DFS, gan/go sach, Pre-order, Post-order)
+|-- library_system.h       (Khai bao LibrarySystem, luong dong bo & File I/O)
+|-- library_system.cpp     (Cai dat nghiep vu dong bo & doc/ghi file)
+|-- main.cpp               (Giao dien Menu Console 17 chuc nang [0]-[16])
+|-- test_benchmark.cpp     (28 Unit Tests / 6 nhom + Benchmark 1.000.000 dau sach & 50.000 doc gia)
+|-- data.txt               (Du lieu dau sach mau dinh dang 8 truong)
+|-- readers.txt            (Du lieu doc gia mau dinh dang 5 truong)
+|-- README.md              (Huong dan bien dich va chay chuong trinh)
+\end{lstlisting}
+
+\textbf{Hướng dẫn biên dịch và thực thi bằng trình biên dịch \texttt{g++} (MinGW-w64 / GCC):}
+
+\begin{lstlisting}[language=bash, numbers=none, caption={Lệnh biên dịch và chạy chương trình chính cùng bộ kiểm thử}]
+# 1. Bien dich va chay chuong trinh quan ly thu vien (Menu 17 chuc nang)
+g++ -std=c++17 -O2 -Wall -Wextra main.cpp book_reader.cpp search_sort.cpp \
+    queue_stack.cpp category_tree.cpp library_system.cpp -o library_app.exe
+./library_app.exe
+
+# 2. Bien dich va chay 28 Unit Tests + Benchmark 1.000.000 dau sach & 50.000 doc gia
+g++ -std=c++17 -O2 -Wall -Wextra test_benchmark.cpp book_reader.cpp \
+    search_sort.cpp queue_stack.cpp category_tree.cpp library_system.cpp \
+    -o test_benchmark.exe
+./test_benchmark.exe
+\end{lstlisting}
+
+% =============================================================================
+% TAI LIEU THAM KHAO
+% =============================================================================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+
+\bibitem{hust_dsa}
+Đặng Hữu Tú, \textit{Bài giảng học phần Cấu trúc dữ liệu và Giải thuật (MI3060)}, Khoa Toán -- Tin, Đại học Bách khoa Hà Nội, 2026.
+
+\bibitem{nghia2013}
+Nguyễn Đức Nghĩa, \textit{Cấu trúc dữ liệu và Thuật toán}, Nhà xuất bản Bách Khoa Hà Nội, 2013.
+
+\bibitem{clrs2009}
+Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, Clifford Stein, \textit{Introduction to Algorithms}, 3rd Edition, MIT Press, 2009.
+
+\bibitem{weiss2014}
+Mark Allen Weiss, \textit{Data Structures and Algorithm Analysis in C++}, 4th Edition, Pearson, 2014.
+
+\end{thebibliography}
+
+\end{document}

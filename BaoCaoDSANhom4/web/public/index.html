@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HUST Library — Hệ thống Quản lý Thư viện (DSA Nhóm 4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR (240px) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">HUST Library</div>
+          <div class="brand-sub">DSA Nhóm 4 • MI3060</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Tổng quan</span>
+        </button>
+        <button class="nav-item" data-view="circulation">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>Mượn – Trả sách</span>
+          <span class="nav-badge" id="navQueueBadge" title="Số yêu cầu hàng đợi FIFO">0</span>
+        </button>
+        <button class="nav-item" data-view="books">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Quản lý Sách</span>
+        </button>
+        <button class="nav-item" data-view="readers">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Quản lý Độc giả</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Thống kê &amp; Vi phạm</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-undo-sidebar" id="btnGlobalUndo" title="Hoàn tác thao tác gần nhất (Stack LIFO)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          <span>Hoàn tác (Undo)</span>
+          <span class="pill-count" id="sidebarUndoCount">0</span>
+        </button>
+        <div class="librarian-card">
+          <div class="avatar">TD</div>
+          <div class="librarian-info">
+            <div class="librarian-name">Tô Vĩnh Dũng</div>
+            <div class="librarian-role">Thủ thư • ĐHBK Hà Nội</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+      <!-- TOPBAR (60px) -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle">Tổng quan hệ thống</h1>
+          <span class="dsa-chip" id="dsaStatusChip">Đang nạp dữ liệu...</span>
+        </div>
+
+        <div class="topbar-search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="globalSearchInput" placeholder="Tìm nhanh mã sách (BK0104729), mã bản sao, mã thẻ (202518748)..." autocomplete="off" />
+          <div class="quick-search-dropdown hidden" id="quickSearchDropdown"></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="btnQuickLoan">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Tạo phiếu mượn</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEWPORT -->
+      <main class="content-area">
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 1: TỔNG QUAN (DASHBOARD)                                 -->
+        <!-- =============================================================== -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Tổng đầu sách</span>
+                <span class="kpi-icon blue">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiTotalBooks">—</div>
+              <div class="kpi-sub" id="kpiTotalCopies">Tổng bản sao vật lý: —</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Đang cho mượn</span>
+                <span class="kpi-icon amber">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiBorrowed">—</div>
+              <div class="kpi-sub" id="kpiQueueInfo">Hàng đợi đặt chỗ (FIFO): —</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Phiếu quá hạn</span>
+                <span class="kpi-icon red">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value text-danger" id="kpiOverdue">—</div>
+              <div class="kpi-sub" id="kpiUnpaidFines">Tiền phạt chưa thu: —</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Tổng độc giả</span>
+                <span class="kpi-icon green">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpiTotalReaders">—</div>
+              <div class="kpi-sub">Tra cứu Hash Table FNV-1a O(1)</div>
+            </div>
+          </div>
+
+          <div class="dashboard-charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Thống kê lượt mượn – trả sách</h2>
+                  <p class="card-desc">Tổng hợp theo ngày / tháng (GROUP BY thời gian)</p>
+                </div>
+                <div class="segmented" id="chartPeriodToggle">
+                  <button class="seg-btn active" data-period="7d">7 ngày</button>
+                  <button class="seg-btn" data-period="6m">6 tháng</button>
+                </div>
+              </div>
+              <div class="chart-container" id="borrowChartContainer"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Phân bố đầu sách theo thể loại</h2>
+                  <p class="card-desc">Thống kê trực tiếp từ cây LCRS (10 chuyên ngành)</p>
+                </div>
+              </div>
+              <div class="category-bars" id="categoryBarsContainer"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Danh sách phiếu sắp / đã quá hạn</h2>
+                <p class="card-desc">Ưu tiên theo số ngày trễ hạn — Mức phạt 5.000đ / ngày</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btnGoReturnFromDash">Mở quầy Trả sách</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mã phiếu</th>
+                    <th>Độc giả</th>
+                    <th>Mã bản sao &amp; Tên sách</th>
+                    <th>Ngày mượn</th>
+                    <th>Hạn trả</th>
+                    <th>Trạng thái</th>
+                    <th>Tiền phạt dự kiến</th>
+                    <th class="text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="dashOverdueTableBody">
+                  <tr><td colspan="8" class="empty-cell">Đang tải dữ liệu...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 2: QUẦY MƯỢN – TRẢ (60% TRÁI / 40% PHẢI)                 -->
+        <!-- =============================================================== -->
+        <section class="view" id="view-circulation">
+          <div class="tabs-bar">
+            <button class="tab-btn active" data-circ-tab="borrow">Cho mượn sách</button>
+            <button class="tab-btn" data-circ-tab="return">Trả sách &amp; Tính phạt</button>
+            <button class="tab-btn" data-circ-tab="queue">Hàng đợi đặt chỗ (FIFO) <span class="tab-count" id="tabQueueCount">0</span></button>
+          </div>
+
+          <!-- TAB 1: BORROW (60% - 40%) -->
+          <div class="circ-panel active" id="circ-borrow">
+            <div class="circulation-grid">
+              <!-- LEFT 60% -->
+              <div class="circ-left">
+                <div class="card">
+                  <div class="card-header">
+                    <h2 class="card-title">1. Quét / Nhập Mã thẻ độc giả</h2>
+                    <span class="algo-tag">Hash Table O(1)</span>
+                  </div>
+                  <div class="input-row">
+                    <input type="text" id="borrowReaderInput" class="input" placeholder="Nhập MSSV / Mã thẻ (VD: 202518748, 202518756, 2025000006...)" />
+                    <button class="btn btn-primary" id="btnLookupReader">Kiểm tra thẻ</button>
+                  </div>
+                  <div class="quick-demo-chips">
+                    <span>Thử nhanh:</span>
+                    <button class="chip-btn" data-fill-reader="202518748">202518748 (Tô Vĩnh Dũng)</button>
+                    <button class="chip-btn" data-fill-reader="2025000006">2025000006 (Thẻ hết hạn)</button>
+                    <button class="chip-btn" data-fill-reader="2025000008">2025000008 (Thẻ bị khóa)</button>
+                  </div>
+                  <div id="borrowReaderCard" class="reader-preview-box hidden"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <h2 class="card-title">2. Quét / Nhập Mã bản sao hoặc Mã đầu sách</h2>
+                    <span class="algo-tag">Binary Search O(log N)</span>
+                  </div>
+                  <div class="input-row">
+                    <input type="text" id="borrowBookInput" class="input" placeholder="VD: BK0104729 hoặc BK0104729-02 hoặc gõ tiền tố tên sách..." />
+                    <button class="btn btn-secondary" id="btnAddBookToCart">+ Thêm vào phiếu</button>
+                  </div>
+                  <div id="borrowBookSuggest" class="suggest-list hidden"></div>
+                  <div id="borrowValidationAlert" class="alert-box hidden"></div>
+
+                  <div class="table-wrap mt-12">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Mã bản sao</th>
+                          <th>Tên sách</th>
+                          <th>Vị trí kệ</th>
+                          <th>Còn trong kho</th>
+                          <th class="text-right">Xóa</th>
+                        </tr>
+                      </thead>
+                      <tbody id="borrowCartBody">
+                        <tr><td colspan="5" class="empty-cell">Chưa có cuốn sách nào trong danh sách mượn.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RIGHT 40% -->
+              <div class="circ-right">
+                <div class="card sticky-card">
+                  <div class="card-header">
+                    <h2 class="card-title">Tóm tắt phiếu mượn</h2>
+                  </div>
+                  <div class="summary-list">
+                    <div class="summary-row">
+                      <span>Độc giả</span>
+                      <strong id="sumReaderName">Chưa chọn</strong>
+                    </div>
+                    <div class="summary-row">
+                      <span>Trạng thái thẻ</span>
+                      <span id="sumReaderStatus">—</span>
+                    </div>
+                    <div class="summary-row">
+                      <span>Đang mượn / Giới hạn</span>
+                      <strong id="sumReaderQuota">0 / 5 cuốn</strong>
+                    </div>
+                    <div class="summary-row">
+                      <span>Số sách thêm mới</span>
+                      <strong id="sumCartCount">0 cuốn</strong>
+                    </div>
+                  </div>
+
+                  <div class="form-group mt-16">
+                    <label for="borrowDueDate">Ngày hẹn trả (mặc định +14 ngày)</label>
+                    <input type="date" id="borrowDueDate" class="input" />
+                  </div>
+
+                  <div class="rule-checklist mt-16">
+                    <div class="rule-title">Ràng buộc nghiệp vụ kiểm tra tự động:</div>
+                    <div class="rule-item" id="ruleCardValid">• Thẻ độc giả hợp lệ &amp; còn hạn</div>
+                    <div class="rule-item" id="ruleMaxLimit">• Tổng số sách mượn ≤ 5 cuốn</div>
+                    <div class="rule-item" id="ruleBookAvail">• Bản sao sách sẵn sàng trong kho</div>
+                  </div>
+
+                  <button class="btn btn-primary btn-block mt-16" id="btnConfirmBorrow" disabled>
+                    Xác nhận cho mượn
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: RETURN -->
+          <div class="circ-panel" id="circ-return">
+            <div class="circulation-grid">
+              <div class="circ-left">
+                <div class="card">
+                  <div class="card-header">
+                    <h2 class="card-title">Quét mã bản sao / mã phiếu để trả sách</h2>
+                    <span class="algo-tag">Tự tính phạt &amp; Kiểm tra FIFO</span>
+                  </div>
+                  <div class="input-row">
+                    <input type="text" id="returnSearchInput" class="input" placeholder="Nhập Mã phiếu (PM1001), Mã bản sao (BK0104729-01) hoặc Mã sách..." />
+                    <button class="btn btn-primary" id="btnExecuteReturn">Xác nhận trả sách</button>
+                  </div>
+                  <div id="returnResultBanner" class="alert-box hidden mt-12"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <h2 class="card-title">Danh sách phiếu đang mượn</h2>
+                    <span class="card-desc">Bấm "Trả sách" để xử lý nhanh</span>
+                  </div>
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Mã phiếu</th>
+                          <th>Độc giả</th>
+                          <th>Bản sao &amp; Sách</th>
+                          <th>Hạn trả</th>
+                          <th>Trạng thái</th>
+                          <th>Tiền phạt</th>
+                          <th class="text-right">Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody id="activeLoansBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="circ-right">
+                <div class="card">
+                  <div class="card-header">
+                    <h2 class="card-title">Quy định trả sách &amp; Hàng đợi FIFO</h2>
+                  </div>
+                  <ul class="info-bullets">
+                    <li><strong>Phí phạt trễ hạn:</strong> Tự động tính <code>5.000đ / ngày</code> vượt quá ngày hẹn trả và tạo phiếu phạt gắn vào hồ sơ độc giả.</li>
+                    <li><strong>Tự động chuyển giao FIFO:</strong> Nếu đầu sách vừa trả có độc giả đang xếp hàng trong <code>WaitQueue</code>, hệ thống sẽ tự động lấy người đứng đầu (FIFO) và lập phiếu mượn mới.</li>
+                    <li><strong>Hỗ trợ Hoàn tác (Undo):</strong> Mọi giao dịch trả sách đều được lưu vào <code>UndoStack (LIFO)</code>.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: FIFO WAIT QUEUE -->
+          <div class="circ-panel" id="circ-queue">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Hàng đợi đặt chỗ sách (WaitQueue — FIFO)</h2>
+                  <p class="card-desc">Cấu trúc hàng đợi liên kết đơn FIFO chống trùng lặp theo cặp (Độc giả, Sách)</p>
+                </div>
+                <div class="btn-group">
+                  <button class="btn btn-outline btn-sm" id="btnServeNextQueue">Phục vụ 1 yêu cầu</button>
+                  <button class="btn btn-primary btn-sm" id="btnServeAllQueue">Phục vụ hàng loạt</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Thứ tự</th>
+                      <th>Mã độc giả</th>
+                      <th>Họ tên độc giả</th>
+                      <th>Mã sách</th>
+                      <th>Tên sách</th>
+                      <th>Kho hiện còn</th>
+                      <th>Ngày đăng ký</th>
+                    </tr>
+                  </thead>
+                  <tbody id="waitQueueBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 3: QUẢN LÝ KHO SÁCH (ĐẦU SÁCH & BẢN SAO + CÂY LCRS)      -->
+        <!-- =============================================================== -->
+        <section class="view" id="view-books">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-search">
+                <input type="text" id="bookSearchInput" class="input" placeholder="Tìm theo mã sách, tên sách, tác giả..." />
+                <select id="bookSearchMode" class="select">
+                  <option value="auto">Tự động (DSA)</option>
+                  <option value="id">Binary Search Mã O(log N)</option>
+                  <option value="prefix">Gợi ý tiền tố Tên</option>
+                  <option value="keyword">Tìm từ khóa</option>
+                </select>
+              </div>
+              <div class="toolbar-filters">
+                <select id="bookCategoryFilter" class="select">
+                  <option value="">Tất cả thể loại</option>
+                </select>
+                <select id="bookStatusFilter" class="select">
+                  <option value="">Tất cả trạng thái</option>
+                  <option value="AVAILABLE">Còn sách</option>
+                  <option value="LOW_STOCK">Sắp hết</option>
+                  <option value="OUT_OF_STOCK">Hết sách</option>
+                </select>
+                <select id="bookSortSelect" class="select">
+                  <option value="id:asc">Sắp xếp: Mã A→Z</option>
+                  <option value="title:asc">Sắp xếp: Tên A→Z</option>
+                  <option value="borrowCount:desc">Lượt mượn cao nhất</option>
+                  <option value="pubYear:desc">Năm XB mới nhất</option>
+                </select>
+                <button class="btn btn-primary" id="btnOpenAddBook">+ Thêm sách mới</button>
+              </div>
+            </div>
+
+            <div class="meta-strip">
+              <span id="bookMetaSummary">Hiển thị 0 kết quả</span>
+              <span class="algo-tag" id="bookAlgoTag">—</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mã đầu sách</th>
+                    <th>Tên sách</th>
+                    <th>Tác giả</th>
+                    <th>Thể loại</th>
+                    <th>Vị trí kệ</th>
+                    <th>Bản sao (Còn/Tổng)</th>
+                    <th>Trạng thái</th>
+                    <th class="text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="booksTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar" id="booksPagination"></div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 4: ĐỘC GIẢ & PHIẾU PHẠT                                  -->
+        <!-- =============================================================== -->
+        <section class="view" id="view-readers">
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-search">
+                <input type="text" id="readerSearchInput" class="input" placeholder="Tìm theo Mã thẻ O(1), Họ tên, Lớp/Đơn vị, SĐT..." />
+              </div>
+              <div class="toolbar-filters">
+                <select id="readerStatusFilter" class="select">
+                  <option value="">Tất cả trạng thái</option>
+                  <option value="ACTIVE">Đang hoạt động</option>
+                  <option value="EXPIRING">Sắp hết hạn</option>
+                  <option value="EXPIRED">Hết hạn</option>
+                  <option value="LOCKED">Khóa thẻ</option>
+                  <option value="HAS_FINE">Có nợ phạt</option>
+                </select>
+                <button class="btn btn-primary" id="btnOpenAddReader">+ Cấp thẻ độc giả</button>
+              </div>
+            </div>
+
+            <div class="meta-strip">
+              <span id="readerMetaSummary">Hiển thị 0 độc giả</span>
+              <span class="algo-tag" id="readerAlgoTag">—</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mã thẻ</th>
+                    <th>Họ tên</th>
+                    <th>Lớp / Đơn vị</th>
+                    <th>SĐT</th>
+                    <th>Đang mượn</th>
+                    <th>Hạn thẻ</th>
+                    <th>Tiền phạt</th>
+                    <th>Trạng thái</th>
+                    <th class="text-right">Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody id="readersTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="pagination-bar" id="readersPagination"></div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 5: THỐNG KÊ, TOP-K, CÂY LCRS & UNDO STACK                -->
+        <!-- =============================================================== -->
+        <section class="view" id="view-analytics">
+          <div class="analytics-grid">
+            <!-- Top K Borrowed -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Top-K sách được mượn nhiều nhất</h2>
+                  <p class="card-desc" id="topKMeta">Truy xuất trên 1.000.000 đầu sách</p>
+                </div>
+                <select id="topKSelect" class="select select-sm">
+                  <option value="10">Top 10</option>
+                  <option value="20">Top 20</option>
+                  <option value="5">Top 5</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Mã sách</th>
+                      <th>Tên sách</th>
+                      <th>Thể loại</th>
+                      <th class="text-right">Lượt mượn</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topKTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- LCRS Category Tree -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Cây phân loại thể loại (LCRS Tree)</h2>
+                  <p class="card-desc">Duyệt Pre-order — Con trái nhất, Anh em kế phải</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btnAddCategory">+ Thêm thể loại</button>
+              </div>
+              <div class="tree-container" id="lcrsTreeContainer"></div>
+            </div>
+          </div>
+
+          <div class="analytics-grid mt-16">
+            <!-- Fines list -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Danh sách phiếu phạt vi phạm</h2>
+                  <p class="card-desc">Theo dõi khoản phạt trả trễ hạn đã thu / chưa thu</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Mã phạt</th>
+                      <th>Độc giả</th>
+                      <th>Lý do</th>
+                      <th>Số tiền</th>
+                      <th>Trạng thái</th>
+                    </tr>
+                  </thead>
+                  <tbody id="finesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Undo Stack Visualizer -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Ngăn xếp Hoàn tác (UndoStack — LIFO)</h2>
+                  <p class="card-desc">Hỗ trợ hoàn tác ADD / EDIT / DELETE / BORROW / RETURN / SERVE_QUEUE</p>
+                </div>
+                <button class="btn btn-outline btn-sm" id="btnUndoFromPanel">Hoàn tác đỉnh Stack</button>
+              </div>
+              <div class="undo-list" id="undoStackList"></div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: BOOK COPIES (ĐẦU SÁCH vs BẢN SAO VẬT LÝ) -->
+  <div class="modal-overlay hidden" id="bookCopiesModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="copiesModalTitle">Chi tiết Đầu sách &amp; Bản sao vật lý</h3>
+          <p class="modal-sub" id="copiesModalSub"></p>
+        </div>
+        <button class="modal-close" data-close-modal="bookCopiesModal">&times;</button>
+      </div>
+      <div class="modal-body" id="copiesModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT BOOK -->
+  <div class="modal-overlay hidden" id="bookFormModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="bookFormTitle">Thêm đầu sách mới</h3>
+        <button class="modal-close" data-close-modal="bookFormModal">&times;</button>
+      </div>
+      <form id="bookForm" class="modal-body">
+        <input type="hidden" id="bfMode" value="add" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Mã đầu sách *</label>
+            <input type="text" id="bfId" class="input" required placeholder="VD: IT2026" />
+          </div>
+          <div class="form-group">
+            <label>Năm xuất bản</label>
+            <input type="number" id="bfYear" class="input" value="2025" min="1900" max="2030" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tên đầu sách *</label>
+          <input type="text" id="bfTitle" class="input" required placeholder="Nhập tên sách..." />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tác giả *</label>
+            <input type="text" id="bfAuthor" class="input" required placeholder="Nhập tên tác giả..." />
+          </div>
+          <div class="form-group">
+            <label>Thể loại (Cây LCRS)</label>
+            <select id="bfCategory" class="select"></select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tổng số bản sao vật lý *</label>
+          <input type="number" id="bfQuantity" class="input" value="5" min="1" max="500" required />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="bookFormModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu đầu sách</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD READER -->
+  <div class="modal-overlay hidden" id="readerFormModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Cấp thẻ độc giả mới</h3>
+        <button class="modal-close" data-close-modal="readerFormModal">&times;</button>
+      </div>
+      <form id="readerForm" class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Mã thẻ / MSSV *</label>
+            <input type="text" id="rfId" class="input" required placeholder="VD: 202599999" />
+          </div>
+          <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="text" id="rfPhone" class="input" placeholder="09xxxxxxxx" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Họ và tên *</label>
+          <input type="text" id="rfName" class="input" required placeholder="Nguyễn Văn A" />
+        </div>
+        <div class="form-group">
+          <label>Lớp / Khoa viện *</label>
+          <input type="text" id="rfClass" class="input" required placeholder="Toán Tin 01 - K70" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="readerFormModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Cấp thẻ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DRAWER: READER DETAIL (Lịch sử mượn, Gia hạn thẻ, Thu tiền phạt) -->
+  <div class="drawer-overlay hidden" id="readerDrawerOverlay">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div>
+          <h3 id="drawerReaderName">Hồ sơ độc giả</h3>
+          <p class="modal-sub" id="drawerReaderSub"></p>
+        </div>
+        <button class="modal-close" id="btnCloseDrawer">&times;</button>
+      </div>
+      <div class="drawer-body" id="readerDrawerBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
